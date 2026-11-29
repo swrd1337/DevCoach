@@ -1,0 +1,38 @@
+# Weekly check of every external link in the content. Opens (or updates) one "broken-links" issue
+# when links are really broken, and closes it once they're fixed. Sites that block bots don't count.
+name: links
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - id: run
+        run: |
+          set +e
+          node scripts/check-links.mjs
+          echo "broken=$?" >> "$GITHUB_OUTPUT"
+      - name: open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ steps.run.outputs.broken }}
+        run: |
+          gh label create broken-links --color d73a4a --description "Found by the weekly link check" --force >/dev/null
+          issue=$(gh issue list --label broken-links --state open --json number --jq '.[0].number')
+          if [ "$BROKEN" != "0" ]; then
+            if [ -n "$issue" ]; then gh issue edit "$issue" --body-file links-report.md
+            else gh issue create --title "Broken links in content" --label broken-links --body-file links-report.md; fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All links work again as of $(date -u +%F)."
+          fi

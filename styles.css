@@ -1,4 +1,20 @@
 /* Follows joylang/docs/DESIGN.md: dark only, black/white, one lavender accent, the 2px underline is the motif. */
+
+/* Self-hosted fonts (SIL OFL, see fonts/): no third-party requests, and they work offline. Latin subset covers all copy. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("fonts/vt323-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --background: #000000;

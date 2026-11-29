@@ -9,7 +9,7 @@ import { extname, join, normalize } from "node:path";
 import { tmpdir } from "node:os";
 
 const ROOT = process.cwd();
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".json": "application/json", ".woff2": "font/woff2" };
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   const file = path === "/" || path === "\\" ? "index.html" : path;
@@ -185,6 +185,9 @@ try {
     }
   } else console.log("skip axe (set AXE or npm install axe-core)");
 
+  await ev(`document.fonts.ready`);
+  check("fonts load from this site", await ev(`[...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")).sort().join() === "JetBrains Mono,VT323"`), await ev(`[...document.fonts].map((f) => f.family + ":" + f.status).join()`));
+  check("no third-party requests", await ev(`performance.getEntriesByType("resource").every((r) => r.name.startsWith(location.origin) || r.name.startsWith("blob:"))`));
   check("no page errors", pageErrors.length === 0, pageErrors.join(" | "));
 } catch (e) {
   failures.push(String(e)); console.error(e);

@@ -28,3 +28,5 @@ as the only accent shape, JetBrains Mono + VT323, no cards or boxes.
 ## Publishing
 Every push to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/pages.yml`).
 The repo's Pages source must be set to "GitHub Actions".
+
+A weekly workflow (`.github/workflows/links.yml`, or `node scripts/check-links.mjs` locally) checks every external link and keeps a `broken-links` issue up to date. Fonts are self-hosted under the SIL Open Font License (`fonts/`), so the site makes no third-party requests.

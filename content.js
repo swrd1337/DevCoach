@@ -1611,7 +1611,7 @@ const TRACKS = [
         task: "20 min: run crt.sh and subfinder against a domain you own (or a bug bounty target in scope). How many hosts did you not know about?",
         ai: "LLMs summarize large recon outputs well. Never paste a client's data into a tool your engagement terms don't allow.",
         sources: [
-          { label: "crt.sh certificate search", url: "https://crt.sh/" },
+          { label: "Certificate Transparency (how CT logs work)", url: "https://certificate.transparency.dev/" },
           { label: "ProjectDiscovery tools (subfinder, httpx, nuclei)", url: "https://github.com/projectdiscovery" },
         ],
       },
@@ -1651,7 +1651,7 @@ const TRACKS = [
           "**Kerberoasting**: any domain user can request service tickets and crack weak service-account passwords offline. **AS-REP roasting** targets accounts without pre-authentication.",
           "**Pass-the-hash and NTLM relay**: NTLM hashes work as credentials, and relaying authentication to SMB or LDAP without signing gives access without cracking anything.",
           "**BloodHound** graphs users, groups, sessions and permissions to find the shortest path to Domain Admin. Defenders should run it too.",
-          "**AD CS** (certificate services) misconfigurations, known as ESC1 to ESC15 and more, are a common route to domain takeover.",
+          "**AD CS** (certificate services) misconfigurations, catalogued as ESC1 through ESC16 so far, are a common route to domain takeover. Certify 2.0 and Certipy find them.",
           "Cloud identity (Entra ID, Okta): token theft, consent phishing and over-privileged app registrations. Hybrid setups connect both worlds.",
         ],
         senior: "Defend with an admin tiering model, strong service-account passwords or managed service accounts, LAPS, SMB and LDAP signing, disabling NTLM where possible, and alerting on Kerberoasting-style ticket requests.",
@@ -1733,7 +1733,7 @@ const TRACKS = [
           { q: "The most important part of a bug bounty report is…", options: ["a detailed history of your recon", "clear impact and reproducible steps", "a CVSS score only", "screenshots of every tool"], answer: 1, why: "Triagers must reproduce and understand the risk quickly to validate and pay." },
         ],
         task: "20 min: read three disclosed reports on HackerOne Hacktivity for one vulnerability class and note what made them convincing.",
-        ai: "Autonomous AI hunters have reached the top of public bounty leaderboards. The human edge is now in chaining bugs, business logic and creative scope reading.",
+        ai: "In 2025 the autonomous AI pentester XBOW reached #1 on HackerOne's US reputation leaderboard, mostly with XSS-class findings and human review before submission. The human edge is in chaining bugs, business logic and creative scope reading.",
         sources: [
           { label: "HackerOne", url: "https://www.hackerone.com/" },
           { label: "Bugcrowd", url: "https://www.bugcrowd.com/" },
@@ -1758,7 +1758,7 @@ const TRACKS = [
           { q: "ASLR mainly makes exploitation harder by…", options: ["encrypting memory", "randomizing where code and data live, so attackers need an info leak", "blocking all overflows", "checking array bounds at runtime"], answer: 1, why: "Without knowing addresses, hard-coded jumps fail; leaks bypass it." },
         ],
         task: "45 min: fuzz a small parsing function with libFuzzer or AFL++ with AddressSanitizer on, and triage the first crash.",
-        ai: "Google's Big Sleep and other AI systems have found real vulnerabilities in widely used software. AI-assisted fuzzing harness generation is now standard practice.",
+        ai: "Google's Big Sleep agent found an exploitable SQLite bug in 2024 and reported 20 flaws in projects like FFmpeg and ImageMagick in 2025. AI-written fuzzing harnesses are now common practice.",
         sources: [
           { label: "pwn.college (free exploitation courses)", url: "https://pwn.college/" },
           { label: "AFL++", url: "https://aflplus.plus/" },
@@ -2761,7 +2761,7 @@ const TRACKS = [
         ai: "Ask an AI to quiz you, not to summarize for you. Summaries feel like learning; questions are learning.",
         sources: [
           { label: "Julia Evans: zines and blog", url: "https://wizardzines.com/" },
-          { label: "How to ask questions the smart way", url: "http://www.catb.org/~esr/faqs/smart-questions.html" },
+          { label: "Stack Overflow: how to ask a good question", url: "https://stackoverflow.com/help/how-to-ask" },
         ],
       },
       {
@@ -2959,7 +2959,7 @@ const TRACKS = [
       noob: { goal: "You can debug with a method instead of guesses, write basic tests, and ask good questions.", links: [
         ["course", "The Missing Semester of your CS education", "https://missing.csail.mit.edu/"],
         ["articles", "Julia Evans: zines and blog", "https://wizardzines.com/"],
-        ["articles", "How to ask questions the smart way", "http://www.catb.org/~esr/faqs/smart-questions.html"],
+        ["articles", "Stack Overflow: how to ask a good question", "https://stackoverflow.com/help/how-to-ask"],
         ["practice", "First Contributions (open source)", "https://github.com/firstcontributions/first-contributions"],
         ["practice", "Exercism mentoring", "https://exercism.org/"],
       ] },
@@ -3102,7 +3102,7 @@ const TRACKS = [
           "Rendering: what triggers a render, how reconciliation and keys work, and why render isn't the same as a DOM update.",
           "Effects: for syncing with external systems only; dependencies, cleanup, race conditions in data fetching.",
           "State placement: server state in a query cache, URL state for shareable things, local UI state kept local, context sparingly.",
-          "Modern React: Server vs Client Components, hydration, Suspense, and that the React Compiler can memoize automatically.",
+          "Modern React: Server vs Client Components, hydration, Suspense, and the React Compiler (stable since October 2025), which memoizes automatically at build time.",
           "Live builds: autocomplete, modal with focus trap, infinite list, form with validation. Accessibility and loading/error states earn points.",
         ],
         senior: "Frontend system design often appears for fullstack seniors: component architecture, data fetching and caching, performance budgets, and accessibility as requirements.",
@@ -3266,7 +3266,7 @@ const TRACKS = [
         tldr: "Level determines pay more than negotiation does. Learn how leveling works, then negotiate total compensation calmly with data.",
         chunks: [
           "Compensation is base plus bonus plus equity (and sign-on). Compare **total compensation** per year, including how equity vests and refreshes.",
-          "Research ranges per company and level on Levels.fyi and similar sites. In the EU, pay transparency rules (the Pay Transparency Directive, due June 2026) are increasing published ranges.",
+          "Research ranges per company and level on Levels.fyi and similar sites. In the EU, the Pay Transparency Directive will require salary ranges before the interview; its June 2026 deadline was met by only a few countries (Italy, Slovakia, Malta, Lithuania), with others such as the Netherlands targeting 2027.",
           "Avoid giving a number first if you can; if pushed, give a researched range for total compensation.",
           "Negotiate after the offer, in writing or on a call: be appreciative, specific, and use competing offers or data, not ultimatums.",
           "If the level is wrong, negotiate the level first. It affects pay now and every raise after.",
