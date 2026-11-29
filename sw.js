@@ -1,7 +1,7 @@
 // Offline support: app shell precached; same-origin files are served from cache and refreshed in the
 // background (stale-while-revalidate), so a new deploy shows up on the next visit.
-const CACHE = "devcoach-v1";
-const SHELL = ["./", "index.html", "styles.css", "logic.js", "content.js", "projects.js", "app.js", "icon.svg", "favicon.ico", "manifest.webmanifest"];
+const CACHE = "devcoach-v2";
+const SHELL = ["./", "index.html", "styles.css", "logic.js", "content.js", "projects.js", "interview.js", "app.js", "icon.svg", "favicon.ico", "manifest.webmanifest"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {

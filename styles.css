@@ -148,6 +148,9 @@ kbd { font: inherit; font-size: 11px; color: var(--dim); margin-left: 4px; }
 .ivbar i { display: block; height: 2px; background: var(--accent-lav); transition: width 250ms linear; }
 
 .filebtn { cursor: pointer; }
+textarea.plain { display: block; width: 100%; max-width: 760px; margin-top: 8px; background: var(--background); color: var(--foreground); border: 1px solid var(--line); border-bottom: 2px solid var(--faint); padding: 10px; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+textarea.plain:focus { border-bottom-color: var(--accent-lav); }
+.story { display: block; }
 .filebtn:focus-within { outline: 2px solid var(--accent-lav); outline-offset: 2px; }
 .err { color: var(--destructive); border-bottom: 2px solid var(--destructive); display: inline-block; margin-top: 12px; font-size: 14px; }
 

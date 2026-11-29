@@ -8,6 +8,7 @@ Five-minute learning bites for working developers (3 to 8+ years). No build, no 
 ## Files
 - `content.js`: all tracks and lessons. Every bite has a `level` (noob, mid, senior, guru); every track has a
   `path` with a goal and curated links per level (shown on the track's "the path" page). Add a lesson by copying one; the test checks the shape.
+- `interview.js`: open-ended flashcards (self-graded, spaced), STAR story prompts, AI mock-interview prompts.
 - `projects.js`: capstone projects, one per track and level, with milestones and a self-review list.
 - `logic.js`: spaced review (misses return after 1, 3, 7, 21 days), streak, staleness, search, import validation.
 - `sw.js` + `manifest.webmanifest`: installable, works offline. New deploys show up on the second visit.

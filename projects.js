@@ -141,6 +141,20 @@ const PROJECTS = {
       milestones: ["Diagnose the problem with data and interviews.", "Write guiding policies and coherent actions.", "Review it with stakeholders and incorporate dissent.", "Track adoption and outcomes for a quarter."],
       review: ["Did it change decisions people made?", "What did you say no to?", "Would it survive you leaving?"] },
   ],
+  interview: [
+    { id: "p-iv-noob", level: "noob", title: "interview-ready portfolio", brief: "Get your resume, one showcase project and your coding basics ready for a first loop.",
+      milestones: ["Rewrite the resume with impact bullets and a tailored top section.", "Polish one project: deployed, README with decisions, tests.", "Solve 20 easy problems out loud, covering hash maps, two pointers and stacks.", "Do one mock coding round and fix the top piece of feedback."],
+      review: ["Could you talk for 5 minutes about every line on your resume?", "Does the project run from the README alone?", "Can you explain your solutions' complexity?"] },
+    { id: "p-iv-mid", level: "mid", title: "4-week fullstack interview sprint", brief: "A focused month covering coding patterns, fullstack fundamentals and a take-home.",
+      milestones: ["Week 1: two problems a day across the core patterns, timed.", "Week 2: flashcards daily (javascript, react, browser, databases, api & http) until most are learned.", "Week 3: build a take-home style app in 6 hours with a full README, then get it reviewed.", "Week 4: three mock interviews (coding, frontend deep dive, behavioral) and fix the gaps."],
+      review: ["Which pattern still slows you down?", "Which flashcard categories keep coming back?", "Would you hire yourself from the take-home?"] },
+    { id: "p-iv-senior", level: "senior", title: "senior loop readiness", brief: "Prepare the rounds that decide senior level: system design, behavioral and the AI-assisted round.",
+      milestones: ["Write up six fullstack designs (feed, chat, autocomplete, uploads, notifications, collaborative board) with trade-offs.", "Fill the story bank with eight stories and rehearse each in under 3 minutes.", "Do two AI-assisted mock rounds and two no-AI rounds.", "Research levels and comp for target companies and set your walk-away numbers."],
+      review: ["Do your designs cover failure modes and what you'd build first?", "Do your stories show team-level scope with numbers?", "Can you explain every line the AI wrote?"] },
+    { id: "p-iv-guru", level: "guru", title: "staff interview packet", brief: "Prepare the deep-dive and leadership material for staff+ loops, and practice running interviews.",
+      milestones: ["Prepare a 15-minute deep dive of your most significant project, with slides or a doc.", "Write a one-page strategy memo on a real cross-team problem.", "Rehearse the deep dive with a skeptical senior colleague or AI, and refine.", "Conduct or shadow three interviews as an interviewer and calibrate your bar."],
+      review: ["Does the deep dive show impact through others?", "Would the strategy memo change real decisions?", "Can you evaluate candidates fairly and consistently?"] },
+  ],
 };
 
 if (typeof module !== "undefined") module.exports = { PROJECTS };

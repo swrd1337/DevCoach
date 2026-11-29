@@ -1,9 +1,10 @@
-/* global Logic, TRACKS, PROJECTS */
+/* global Logic, TRACKS, PROJECTS, FLASHCARDS, STORY_PROMPTS, MOCKS */
 const { schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle } = Logic;
 const KEY = "devcoach:v1";
 const $ = (id) => document.getElementById(id);
 
-const DEFAULTS = { done: {}, cards: {}, ms: {}, streak: null, last: null, level: "all" };
+const IV_COUNTS = ["5", "10", "15", "20", "30", "all"], IV_TIMES = ["30", "45", "60", "90", "off"];
+const DEFAULTS = { done: {}, cards: {}, ms: {}, fc: {}, stories: {}, streak: null, last: null, level: "all", ivCount: "10", ivTime: "45", fcCat: "all" };
 let state = { ...DEFAULTS };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* corrupt or blocked storage: start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked: progress lives for this tab only */ } };
@@ -108,10 +109,12 @@ function library() {
         <ul class="sources">${t.path[k].links.map((x) => extLink(...x)).join("")}</ul>`).join("")}`).join("")}`;
 }
 
-function levelPicker(legend = "random bite level") {
-  return `<fieldset class="picker"><legend>${legend}</legend>${["all", ...Object.keys(LEVELS)].map((o) =>
-    `<label class="${o === state.level ? "on" : ""}"><input class="vh" type="radio" name="level" value="${o}"${o === state.level ? " checked" : ""}>${o}</label>`).join("")}</fieldset>`;
+// A small set of choices as underlined words over real radio inputs (see DESIGN.md "screen picker").
+function picker(name, legend, options, current, suffix = "") {
+  return `<fieldset class="picker"><legend>${legend}</legend>${options.map((o) =>
+    `<label class="${o === current ? "on" : ""}"><input class="vh" type="radio" name="${name}" value="${esc(o)}"${o === current ? " checked" : ""}>${esc(o)}${o === "all" || o === "off" ? "" : suffix}</label>`).join("")}</fieldset>`;
 }
+const levelPicker = (legend = "random bite level") => picker("level", legend, ["all", ...Object.keys(LEVELS)], state.level);
 
 const projectLine = (p) => `<li><a href="#/p/${p.id}">${esc(p.title)}</a><span class="done-tag">project · ${msDone(p)}/${p.milestones.length}</span></li>`;
 
@@ -197,7 +200,7 @@ function lesson(l) {
       <button class="btn big" id="nextbite" data-act="nextbite" type="button">next bite</button>
       <button class="btn big" id="prompt" data-act="prompt" type="button">${ui.copied ? "copied" : "copy deep-dive prompt"}</button>
     </div>
-    ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" style="width:100%;margin-top:8px;background:#000;border:1px solid var(--line);padding:8px;font-size:13px">${esc(ui.promptText)}</textarea>` : ""}
+    ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" class="plain">${esc(ui.promptText)}</textarea>` : ""}
   </div>`;
   return html;
 }
@@ -229,19 +232,40 @@ function review() {
     ${ui.picked != null ? `<div class="row"><button class="btn primary big" id="rnext" data-act="rnext" type="button">next <kbd>space</kbd></button></div>` : ""}`;
 }
 
-/* ---------- interview drill ---------- */
-const IV_COUNT = 10, IV_SECONDS = 45;
+/* ---------- interview prep ---------- */
 let ivTimer = null;
 const stopIvTimer = () => { clearInterval(ivTimer); ivTimer = null; };
+const ivSeconds = () => (state.ivTime === "off" ? 0 : Number(state.ivTime));
+const FC_CATS = ["all", ...new Set(FLASHCARDS.map((c) => c.cat))];
+const fcDue = () => FLASHCARDS.filter((c) => state.fc[c.id] && state.fc[c.id].due <= Date.now()).length;
+const fcLearned = () => FLASHCARDS.filter((c) => state.fc[c.id] && state.fc[c.id].box >= 4).length;
+const storiesFilled = () => STORY_PROMPTS.filter((p) => (state.stories[p.id] || "").trim()).length;
 
 function interview() {
   if (ui.mode !== "interview") ui = { mode: "interview", started: false };
   if (!ui.started) {
     $("lesson-meta").textContent = "";
-    return `<h1 class="headline">interview drill</h1>
-      <p class="sub">${IV_COUNT} random questions, ${IV_SECONDS} seconds each. Misses go into your review queue.</p>
+    const iv = TRACKS.find((t) => t.id === "interview");
+    return `<h1 class="headline">interview prep</h1>
+      <p class="sub">For fullstack loops: drills, flashcards, your story bank, and AI mock interviews. Bites are in the <a class="btn" href="#/t/${iv.id}">${esc(iv.name)}</a> track.</p>
+      <span class="label lav">timed drill</span>
+      <p class="reading">Random multiple-choice questions from every bite. Misses go into your review queue.</p>
       ${levelPicker("level")}
-      <div class="row" style="margin-top:22px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">start <kbd>space</kbd></button></div>`;
+      ${picker("ivcount", "questions", IV_COUNTS, state.ivCount)}
+      ${picker("ivtime", "time each", IV_TIMES, state.ivTime, "s")}
+      <div class="row" style="margin-top:18px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">start drill <kbd>space</kbd></button></div>
+      <span class="label lav">flashcards</span>
+      <p class="reading">${FLASHCARDS.length} open questions with model answers: answer out loud, reveal, grade yourself. Spaced like reviews.</p>
+      <p class="dimtext" style="font-size:13px">${fcDue()} due · ${fcLearned()} learned · ${FLASHCARDS.length - Object.keys(state.fc).length} new</p>
+      <div class="row" style="margin-top:12px"><a class="btn big" href="#/flashcards">open flashcards</a></div>
+      <span class="label lav">story bank</span>
+      <p class="reading">Prepare STAR stories once, reuse them in every behavioral round. Saved only in this browser.</p>
+      <p class="dimtext" style="font-size:13px">${storiesFilled()}/${STORY_PROMPTS.length} written</p>
+      <div class="row" style="margin-top:12px"><a class="btn big" href="#/stories">open story bank</a></div>
+      <span class="label lav">mock interviews with ai</span>
+      <p class="reading">Copy a prompt into your AI assistant for a realistic mock round with scored feedback.</p>
+      <ul class="sources">${MOCKS.map((m) => `<li><button class="btn" data-act="mock" data-id="${m.id}" type="button">${ui.copied === m.id ? "copied" : "copy"}</button> <span style="margin-left:8px">${esc(m.title)}</span></li>`).join("")}</ul>
+      ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" class="plain">${esc(ui.promptText)}</textarea>` : ""}`;
   }
   $("lesson-meta").textContent = `${Math.min(ui.idx + 1, ui.qs.length)}/${ui.qs.length} · ${ui.score} right`;
   if (ui.idx >= ui.qs.length) {
@@ -249,24 +273,28 @@ function interview() {
     return `<p class="empty-title">${ui.score}/${ui.qs.length}_</p>
       <p class="dimtext">${ui.score === ui.qs.length ? "Clean sweep." : "The ones you missed are in your review queue for tomorrow."}</p>
       ${missed.length ? `<span class="label">brush up on</span><ul class="sources">${missed.map(({ lesson: l }) => `<li><a href="#/b/${l.id}">${esc(l.title)}</a><span class="done-tag">${l.level}</span></li>`).join("")}</ul>` : ""}
-      <div class="row" style="margin-top:22px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">again <kbd>space</kbd></button></div>`;
+      <div class="row" style="margin-top:22px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">again <kbd>space</kbd></button>
+        <button class="btn big" data-act="ivhub" type="button">change settings</button></div>`;
   }
   const { lesson: l, q } = questionOf(ui.qs[ui.idx]);
+  const timed = ivSeconds() > 0;
   return `<p class="sub">${esc(l.track.name)} · ${l.level}</p>
-    <div class="ivbar" aria-hidden="true"><i id="ivbar" style="width:${ui.picked == null ? 100 : 0}%"></i></div>
-    <p class="dimtext" id="ivtime" style="font-size:12px;margin-bottom:12px">${ui.picked == null ? `${IV_SECONDS}s` : ""}</p>
+    ${timed ? `<div class="ivbar" aria-hidden="true"><i id="ivbar" style="width:${ui.picked == null ? 100 : 0}%"></i></div>
+    <p class="dimtext" id="ivtime" style="font-size:12px;margin-bottom:12px">${ui.picked == null ? `${ivSeconds()}s` : ""}</p>` : ""}
     ${quizBlock(q, ui.picked, "iv")}
     ${ui.picked != null ? `<div class="row"><button class="btn primary big" id="ivnext" data-act="ivnext" type="button">next <kbd>space</kbd></button></div>` : ""}`;
 }
 
 function startQuestionTimer() {
   stopIvTimer();
-  const end = Date.now() + IV_SECONDS * 1000;
+  const secs = ivSeconds();
+  if (!secs) return;
+  const end = Date.now() + secs * 1000;
   ivTimer = setInterval(() => {
     const left = Math.max(0, end - Date.now());
     const bar = $("ivbar"), time = $("ivtime");
     if (!bar) return stopIvTimer(); // navigated away
-    bar.style.width = `${(100 * left) / (IV_SECONDS * 1000)}%`;
+    bar.style.width = `${(100 * left) / (secs * 1000)}%`;
     time.textContent = `${Math.ceil(left / 1000)}s`;
     if (!left) { stopIvTimer(); answerInterview(-1); }
   }, 250);
@@ -280,6 +308,57 @@ function answerInterview(i) {
   if (i === questionOf(qid).q.answer) ui.score++;
   else { ui.missed.push(qid); state.cards[qid] = schedule(null, false, Date.now()); }
   touch(); route();
+}
+
+// Flashcards: due first, then new, then the rest; session length follows the drill's question count.
+function flashcards() {
+  if (ui.mode !== "flashcards") {
+    const now = Date.now();
+    const pool = FLASHCARDS.filter((c) => state.fcCat === "all" || c.cat === state.fcCat);
+    const dueCards = shuffle(pool.filter((c) => state.fc[c.id] && state.fc[c.id].due <= now));
+    const fresh = shuffle(pool.filter((c) => !state.fc[c.id]));
+    const rest = shuffle(pool.filter((c) => state.fc[c.id] && state.fc[c.id].due > now));
+    const n = state.ivCount === "all" ? pool.length : Number(state.ivCount);
+    ui = { mode: "flashcards", queue: [...dueCards, ...fresh, ...rest].slice(0, n).map((c) => c.id), idx: 0, shown: false, right: 0 };
+  }
+  $("lesson-meta").textContent = `${Math.min(ui.idx + 1, ui.queue.length)}/${ui.queue.length} · ${fcDue()} due`;
+  const settings = `${picker("fccat", "category", FC_CATS, state.fcCat)}${picker("ivcount", "cards", IV_COUNTS, state.ivCount)}`;
+  if (ui.idx >= ui.queue.length) {
+    return `<p class="empty-title">${ui.queue.length ? `${ui.right}/${ui.queue.length}_` : "no cards_"}</p>
+      <p class="dimtext">${ui.queue.length ? "Cards you marked 'again' come back tomorrow; the rest space out over weeks." : "Nothing in this category."}</p>
+      ${settings}
+      <div class="row" style="margin-top:22px"><button class="btn primary big" id="fcrestart" data-act="fcrestart" type="button">new session <kbd>space</kbd></button>
+        <a class="btn big" href="#/interview">interview prep</a></div>`;
+  }
+  const c = FLASHCARDS.find((x) => x.id === ui.queue[ui.idx]);
+  const st = state.fc[c.id];
+  return `<h1 class="headline">flashcards</h1>
+    ${settings}
+    <p class="sub" style="margin-top:22px">${esc(c.cat)}${st ? ` · box ${st.box}` : " · new"}</p>
+    <p class="tldr">${fmt(c.q)}</p>
+    ${ui.shown ? `<span class="label">key points</span>
+      <ol class="chunks reading">${c.a.map((x, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${fmt(x)}</span></li>`).join("")}</ol>
+      <div class="row"><button class="btn big" id="fcagain" data-act="fcgrade" data-ok="0" type="button">again <kbd>1</kbd></button>
+        <button class="btn primary big" id="fcgot" data-act="fcgrade" data-ok="1" type="button">got it <kbd>2</kbd></button></div>`
+    : `<p class="dimtext" style="margin:14px 0">Answer out loud first, like in the interview.</p>
+      <div class="row"><button class="btn primary big" id="fcshow" data-act="fcshow" type="button">show answer <kbd>space</kbd></button></div>`}`;
+}
+
+function stories() {
+  $("lesson-meta").textContent = `${storiesFilled()}/${STORY_PROMPTS.length} written`;
+  return `<h1 class="headline">story bank</h1>
+    <p class="sub">Situation, Task, Action (most of it, and what <strong>you</strong> did), Result with numbers. Saved only in this browser and in your progress export.</p>
+    ${STORY_PROMPTS.map((p) => `<label class="story"><span class="label">${esc(p.title)}</span>
+      <span class="dimtext" style="display:block;font-size:13px;margin-bottom:8px">${esc(p.hint)}</span>
+      <textarea class="plain" rows="6" maxlength="10000" data-story="${p.id}" placeholder="S: …&#10;T: …&#10;A: …&#10;R: …">${esc(state.stories[p.id] || "")}</textarea></label>`).join("")}
+    <div class="row" style="margin-top:26px"><button class="btn" data-act="storyprompt" type="button">${ui.copied === "stories" ? "copied" : "copy feedback prompt with my stories"}</button>
+      <a class="btn" href="#/interview">interview prep</a></div>
+    ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" class="plain">${esc(ui.promptText)}</textarea>` : ""}`;
+}
+
+async function copyText(text, key) {
+  try { await navigator.clipboard.writeText(text); ui.copied = key; ui.promptText = null; } catch { ui.promptText = text; }
+  route();
 }
 
 /* ---------- search ---------- */
@@ -312,12 +391,15 @@ function route() {
   const track = h.startsWith("#/t/") ? TRACKS.find((t) => t.id === h.slice(4)) : null;
   if (h !== "#/review" && ui.mode === "review") ui = {};
   if (h !== "#/interview" && ui.mode === "interview") { stopIvTimer(); ui = {}; }
+  if (h !== "#/flashcards" && ui.mode === "flashcards") ui = {};
   const focused = document.activeElement && document.activeElement.id;
   $("view").innerHTML =
     h === "#/review" ? review()
     : h === "#/library" ? library()
     : h === "#/projects" ? projectList()
     : h === "#/interview" ? interview()
+    : h === "#/flashcards" ? flashcards()
+    : h === "#/stories" ? stories()
     : h === "#/search" ? searchView()
     : byId[id] ? lesson(byId[id])
     : projectById[pid] ? project(projectById[pid])
@@ -377,13 +459,31 @@ const actions = {
   ivstart() {
     const pool = lessons.filter((l) => state.level === "all" || l.level === state.level)
       .flatMap((l) => l.quiz.map((_, i) => `${l.id}:${i}`));
-    ui = { mode: "interview", started: true, qs: shuffle(pool).slice(0, IV_COUNT), idx: 0, score: 0, missed: [], picked: null };
+    ui = { mode: "interview", started: true, qs: shuffle(pool).slice(0, state.ivCount === "all" ? pool.length : Number(state.ivCount)), idx: 0, score: 0, missed: [], picked: null };
     route(); startQuestionTimer();
   },
   ivnext() {
     ui.idx++; ui.picked = null; route();
     if (ui.idx < ui.qs.length) startQuestionTimer();
   },
+  ivhub() { ui = { mode: "interview", started: false }; route(); },
+  mock(el) { const m = MOCKS.find((x) => x.id === el.dataset.id); copyText(m.prompt, m.id); },
+  storyprompt() {
+    const written = STORY_PROMPTS.filter((p) => (state.stories[p.id] || "").trim());
+    copyText(`Act as a hiring manager for a senior fullstack role. Review my behavioral interview stories below. For each: rate structure (STAR), ownership (is it clear what I did), impact (numbers), and seniority signals; point out what an interviewer would probe; and suggest a stronger version in under 200 words.
+
+${written.map((p) => `## ${p.title}\n${state.stories[p.id].trim()}`).join("\n\n") || "(no stories written yet)"}`, "stories");
+  },
+  fcshow() { ui.shown = true; route(); },
+  fcgrade(el) {
+    const id = ui.queue[ui.idx], ok = el.dataset.ok === "1";
+    // Past the last box a card is learned: keep it, far in the future, so it still counts as seen.
+    // A new card you already know starts at the 3-day box rather than tomorrow.
+    state.fc[id] = schedule(state.fc[id] || (ok ? { box: 0 } : null), ok, Date.now()) || { box: 4, due: Date.now() + 180 * Logic.DAY };
+    if (ok) ui.right++;
+    ui.idx++; ui.shown = false; touch(); route();
+  },
+  fcrestart() { ui = {}; route(); },
   done() {
     state.done[ui.id] = true; touch();
     const next = byId[ui.id].track.lessons.find((x) => !state.done[x.id]);
@@ -409,7 +509,9 @@ async function importProgress(file) {
   if (!validProgress(data)) { ui.importMsg = "That file isn't a DevCoach progress export."; ui.importErr = true; return route(); }
   if (!confirm("Replace the progress in this browser with the imported file?")) return;
   // Only known keys are taken, so a crafted file can't add anything else to state.
-  state = { ...DEFAULTS, done: data.done, cards: data.cards, ms: data.ms || {},
+  state = { ...DEFAULTS, done: data.done, cards: data.cards, ms: data.ms || {}, fc: data.fc || {}, stories: data.stories || {},
+    ivCount: IV_COUNTS.includes(data.ivCount) ? data.ivCount : "10", ivTime: IV_TIMES.includes(data.ivTime) ? data.ivTime : "45",
+    fcCat: FC_CATS.includes(data.fcCat) ? data.fcCat : "all",
     streak: data.streak && typeof data.streak.last === "string" && Number.isFinite(data.streak.count) ? data.streak : null,
     last: typeof data.last === "string" ? data.last : null,
     level: ["all", ...Object.keys(LEVELS)].includes(data.level) ? data.level : "all" };
@@ -426,6 +528,9 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.name === "level") { state.level = t.value; save(); route(); }
+  if (t.name === "ivcount" && IV_COUNTS.includes(t.value)) { state.ivCount = t.value; save(); if (ui.mode === "flashcards") ui = {}; route(); }
+  if (t.name === "ivtime" && IV_TIMES.includes(t.value)) { state.ivTime = t.value; save(); route(); }
+  if (t.name === "fccat" && FC_CATS.includes(t.value)) { state.fcCat = t.value; save(); ui = {}; route(); }
   if (t.name === "ms") {
     const p = projectById[t.dataset.p];
     const ticks = (state.ms[p.id] || p.milestones.map(() => false)).slice(0, p.milestones.length);
@@ -436,6 +541,11 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("input", (e) => {
+  if (e.target.dataset.story) {
+    state.stories[e.target.dataset.story] = e.target.value.slice(0, 10000); save();
+    $("lesson-meta").textContent = `${storiesFilled()}/${STORY_PROMPTS.length} written`;
+    return;
+  }
   if (e.target.id !== "q") return;
   ui.q = e.target.value;
   $("results").innerHTML = searchResults(ui.q);
@@ -447,11 +557,13 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "r") return randomBite();
   if (e.key === "/") { e.preventDefault(); return go("#/search"); }
   if (e.key === " " && !onButton) {
-    const btn = $("next") || $("rnext") || $("ivnext") || $("ivstart");
+    const btn = $("next") || $("rnext") || $("ivnext") || $("ivstart") || $("fcshow") || $("fcrestart");
     if (btn) { e.preventDefault(); btn.click(); }
     return;
   }
   if (e.key === "d" && $("done")) return $("done").click();
+  if (e.key === "1" && $("fcagain")) return $("fcagain").click();
+  if (e.key === "2" && $("fcgot")) return $("fcgot").click();
   if (/^[1-4]$/.test(e.key)) {
     const open = document.querySelector(".opt:not(:disabled)");
     if (!open) return;

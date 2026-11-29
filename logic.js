@@ -46,6 +46,8 @@ function validProgress(p) {
   if (!Object.values(p.done).every((v) => v === true)) return false;
   if (!Object.values(p.cards).every((c) => isObj(c) && Number.isFinite(c.box) && Number.isFinite(c.due))) return false;
   if (p.ms !== undefined && (!isObj(p.ms) || !Object.values(p.ms).every((a) => Array.isArray(a) && a.every((v) => typeof v === "boolean")))) return false;
+  if (p.fc !== undefined && (!isObj(p.fc) || !Object.values(p.fc).every((c) => isObj(c) && Number.isFinite(c.box) && Number.isFinite(c.due)))) return false;
+  if (p.stories !== undefined && (!isObj(p.stories) || !Object.values(p.stories).every((v) => typeof v === "string" && v.length <= 10000))) return false;
   return true;
 }
 

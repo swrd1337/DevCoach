@@ -54,6 +54,9 @@ test("validProgress accepts what the app writes and rejects junk", () => {
   assert.strictEqual(L.validProgress({ done: { a: "<img>" }, cards: {} }), false);
   assert.strictEqual(L.validProgress({ done: {}, cards: { x: { box: "1", due: 2 } } }), false);
   assert.strictEqual(L.validProgress({ done: {}, cards: {}, ms: { p: ["x"] } }), false);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, fc: { "js-closure": { box: 1, due: 5 } }, stories: { conflict: "S: ..." } }), true);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, stories: { conflict: 42 } }), false);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, fc: { x: { box: 1 } } }), false);
 });
 
 test("shuffle keeps every element", () => {
@@ -74,6 +77,18 @@ test("projects: one per track and level, well formed", () => {
       assert.ok(p.title && p.brief && p.milestones.length >= 3 && p.review.length >= 2, p.id);
     }
   }
+});
+
+test("interview data is well formed", () => {
+  const { FLASHCARDS, STORY_PROMPTS, MOCKS } = require("./interview.js");
+  const ids = new Set();
+  for (const c of FLASHCARDS) {
+    assert.ok(!ids.has(c.id), "duplicate " + c.id); ids.add(c.id);
+    assert.ok(c.cat && c.q && c.a.length >= 2, c.id);
+  }
+  assert.ok(FLASHCARDS.length >= 50);
+  for (const s of STORY_PROMPTS) assert.ok(s.id && s.title && s.hint);
+  for (const m of MOCKS) assert.ok(m.id && m.title && m.prompt.length > 100);
 });
 
 test("content is well formed", () => {
