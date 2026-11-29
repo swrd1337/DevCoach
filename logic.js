@@ -47,6 +47,9 @@ function validProgress(p) {
   if (!Object.values(p.cards).every((c) => isObj(c) && Number.isFinite(c.box) && Number.isFinite(c.due))) return false;
   if (p.ms !== undefined && (!isObj(p.ms) || !Object.values(p.ms).every((a) => Array.isArray(a) && a.every((v) => typeof v === "boolean")))) return false;
   if (p.fc !== undefined && (!isObj(p.fc) || !Object.values(p.fc).every((c) => isObj(c) && Number.isFinite(c.box) && Number.isFinite(c.due)))) return false;
+  if (p.code !== undefined && (!isObj(p.code) || !Object.values(p.code).every((v) => typeof v === "string" && v.length <= 20000))) return false;
+  if (p.ex !== undefined && (!isObj(p.ex) || !Object.values(p.ex).every((v) => v === true))) return false;
+  if (p.placed !== undefined && (!isObj(p.placed) || !Object.values(p.placed).every((v) => ["noob", "mid", "senior", "guru"].includes(v)))) return false;
   if (p.stories !== undefined && (!isObj(p.stories) || !Object.values(p.stories).every((v) => typeof v === "string" && v.length <= 10000))) return false;
   return true;
 }
@@ -57,6 +60,53 @@ function shuffle(arr, rand = Math.random) {
   return a;
 }
 
-return { DAY, schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle };
+// Deterministic option order for a quiz question: stable across re-renders, different per session seed.
+function seededOrder(n, seed) {
+  let h = 2166136261;
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  return shuffle([...Array(n).keys()], rand);
+}
+
+// Daily plan counters reset when the local day changes.
+function todayCounts(daily, today) {
+  return daily && daily.day === today ? daily : { day: today, bites: 0, cards: 0 };
+}
+
+// Runs a coding exercise. Self-contained (no outer references) because the page serializes it
+// into a Web Worker; tests are expressions with `fnName`, `eq`, `sleep` and `fail` in scope.
+async function runExercise(code, fnName, tests) {
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // A rejected promise marked as handled, so an unfinished solution can't cause an unhandled rejection.
+  const fail = (v) => { const p = Promise.reject(v); p.catch(() => {}); return p; };
+  if (!/^[A-Za-z_$][\w$]*$/.test(fnName)) return { error: "bad exercise name" };
+  let f;
+  try { f = new Function(`${code}\n;return typeof ${fnName} === "undefined" ? undefined : ${fnName};`)(); }
+  catch (e) { return { error: String(e) }; }
+  if (f === undefined) return { error: `define ${fnName}` };
+  const results = [];
+  for (const t of tests) {
+    try {
+      const ok = await new Function(fnName, "eq", "sleep", "fail", `return (async () => (${t.expr}))();`)(f, eq, sleep, fail);
+      results.push({ name: t.name, ok: ok === true });
+    } catch (e) {
+      results.push({ name: t.name, ok: false, error: String((e && e.message) || e) });
+    }
+  }
+  return { results };
+}
+
+// Placement: a level passes with at least 75% right; start at the first level that didn't pass.
+function placementLevel(byLevel) {
+  const order = ["noob", "mid", "senior", "guru"];
+  for (const lvl of order) {
+    const r = byLevel[lvl];
+    if (r && r.total && r.right / r.total < 0.75) return lvl;
+  }
+  return "guru";
+}
+
+return { DAY, schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle, seededOrder, todayCounts, runExercise, placementLevel };
 })(); // scoped so the page scripts can reuse these names
 if (typeof module !== "undefined") module.exports = Logic;

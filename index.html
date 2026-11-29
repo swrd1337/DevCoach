@@ -18,11 +18,13 @@
 <body>
   <header class="top">
     <a class="logo" href="#/"><img src="icon.svg" alt="" width="30" height="30">DevCoach<span class="cursor">_</span></a>
-    <nav class="actions" aria-label="tools">
+    <button class="btn menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="nav">menu</button>
+    <nav class="actions" id="nav" aria-label="tools">
       <span class="meta" id="stats"></span>
       <a class="btn" href="#/search">search <kbd>/</kbd></a>
       <a class="btn" href="#/library">library</a>
       <a class="btn" href="#/projects">projects</a>
+      <a class="btn" href="#/code">code</a>
       <a class="btn" href="#/interview">interview prep</a>
       <a class="btn" id="review-link" href="#/review">review</a>
       <button class="btn" id="random" type="button">random bite <kbd>r</kbd></button>
@@ -43,6 +45,9 @@
   <script src="content.js"></script>
   <script src="projects.js"></script>
   <script src="interview.js"></script>
+  <script src="interview-views.js"></script>
+  <script src="exercises.js"></script>
+  <script src="practice-views.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-// Offline support: app shell precached; same-origin files are served from cache and refreshed in the
-// background (stale-while-revalidate), so a new deploy shows up on the next visit.
-const CACHE = "devcoach-v2";
-const SHELL = ["./", "index.html", "styles.css", "logic.js", "content.js", "projects.js", "interview.js", "app.js", "icon.svg", "favicon.ico", "manifest.webmanifest"];
+// Offline support. Our own files: network first (so deploys show up immediately), cache after a 3s
+// timeout or when offline. Fonts: cache first, they never change at a given URL.
+const CACHE = "devcoach-v4";
+const SHELL = ["./", "index.html", "styles.css", "logic.js", "content.js", "projects.js", "interview.js", "interview-views.js", "exercises.js", "practice-views.js", "app.js", "icon.svg", "favicon.ico", "manifest.webmanifest"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
@@ -21,11 +21,13 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const key = req.mode === "navigate" ? "index.html" : req;
     const cached = await cache.match(key);
-    const fresh = fetch(req).then((res) => {
+    if (!sameOrigin && cached) return cached;
+    const network = fetch(req).then((res) => {
       if (res.ok || res.type === "opaque") cache.put(key, res.clone());
       return res;
-    }).catch(() => cached);
-    // Fonts never change at a given URL: cache-first. Our own files: stale-while-revalidate.
-    return cached || fresh;
+    });
+    if (!cached) return network;
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), 3000));
+    return Promise.race([network.catch(() => cached), timeout]);
   }));
 });

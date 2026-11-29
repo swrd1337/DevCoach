@@ -22,7 +22,7 @@ const TRACKS = [
         ],
         senior: "Juniors add boxes; seniors remove them. Every component is something to deploy, monitor, secure and pay for. Ask 'what breaks if we don't have this?' before adding it.",
         quiz: [
-          { q: "Why must servers behind a load balancer usually be stateless?", options: ["it's faster", "any server may get the next request, or die", "load balancers can't store data", "for security"], answer: 1, why: "If state lives in one server's memory, the user loses it when the next request goes elsewhere." },
+          { q: "Why must servers behind a load balancer usually be stateless?", options: ["so each server can keep its own smaller database", "any server may get the next request, or die", "load balancers can't store data", "HTTP forbids sticky sessions"], answer: 1, why: "If state lives in one server's memory, the user loses it when the next request goes elsewhere." },
           { q: "Sending a welcome email after sign-up is a good fit for…", options: ["the database", "a queue and a background worker", "the CDN", "the load balancer"], answer: 1, why: "The user doesn't need to wait for it, and retries are easy from a queue." },
         ],
         task: "15 min: draw the boxes for an app you use daily (for example a to-do app): client, servers, database, cache, queue. Mark which ones you think it really needs.",
@@ -48,7 +48,7 @@ const TRACKS = [
         senior: "Sort decisions into one-way doors (data model, public API, vendor lock-in) and two-way doors (framework, internal service split). Spend review time on the first kind; decide the second kind fast and write down how you'd reverse it.",
         quiz: [
           { q: "99.9% monthly availability allows roughly how much downtime per month?", options: ["4 minutes", "43 minutes", "7 hours", "3 days"], answer: 1, why: "30 days x 24h x 60m x 0.001 = about 43 minutes. 99.99% is about 4 minutes." },
-          { q: "The best first reason to split a system into separate components is usually…", options: ["one per database table", "different rates of change and ownership", "one per HTTP verb", "to use more languages"], answer: 1, why: "Parts that change together and are owned by one team should stay together; that keeps coordination costs low." },
+          { q: "The best first reason to split a system into separate components is usually…", options: ["one per database table", "different rates of change and ownership", "one per HTTP verb", "one per developer on the team"], answer: 1, why: "Parts that change together and are owned by one team should stay together; that keeps coordination costs low." },
         ],
         task: "15 min: take 'let users share playlists with friends'. Write the nouns, the verbs, three API endpoints, two non-functional requirements as numbers, and one failure path.",
         ai: "Ask the model for clarifying questions and failure modes, not for the design. It's great at listing what you forgot to ask, and bad at knowing your real constraints.",
@@ -73,7 +73,7 @@ const TRACKS = [
         senior: "Write the API contract (OpenAPI or protobuf) before the implementation and review it like a schema migration. Add contract tests so a provider change that breaks a consumer fails CI, not production.",
         quiz: [
           { q: "A mobile client times out on `POST /orders` and retries. What prevents a duplicate order?", options: ["Use PUT instead", "An idempotency key the server stores with the result", "A longer timeout", "Rate limiting"], answer: 1, why: "The server remembers the key and returns the first result on a retry, instead of doing the work again." },
-          { q: "Why prefer cursor over offset pagination for a live feed?", options: ["Smaller URLs", "Stable results while items are inserted, and constant cost per page", "It's required by REST", "It supports sorting"], answer: 1, why: "Offsets shift when rows are inserted, and OFFSET 100000 makes the database walk 100k rows." },
+          { q: "Why prefer cursor over offset pagination for a live feed?", options: ["clients can jump straight to any page number", "Stable results while items are inserted, and constant cost per page", "It's required by REST", "It supports sorting"], answer: 1, why: "Offsets shift when rows are inserted, and OFFSET 100000 makes the database walk 100k rows." },
         ],
         task: "15 min: write an OpenAPI snippet for `POST /transfers` with an Idempotency-Key header, a 201 response, and a 409 Problem Details error for 'key reused with a different body'.",
         ai: "AI-generated endpoints tend to mirror tables and skip idempotency and pagination. Make those two things items on your review checklist.",
@@ -99,7 +99,7 @@ const TRACKS = [
         senior: "Plan migrations as expand, migrate, contract: add the new column, dual-write, backfill, switch reads, then drop the old one. Every step deploys and rolls back on its own.",
         quiz: [
           { q: "You update an order row and publish `OrderPaid` to Kafka. What pattern stops them going out of sync?", options: ["Two-phase commit everywhere", "Transactional outbox", "Retry the publish in a loop", "Publish first, then write"], answer: 1, why: "The event goes into the same database transaction as the state change, so both happen or neither does." },
-          { q: "A queue guarantees at-least-once delivery. Consumers should be…", options: ["fast", "idempotent", "stateless", "single-threaded"], answer: 1, why: "Duplicates will happen; processing the same message twice must not double the effect." },
+          { q: "A queue guarantees at-least-once delivery. Consumers should be…", options: ["strictly ordered", "idempotent", "stateless", "single-threaded"], answer: 1, why: "Duplicates will happen; processing the same message twice must not double the effect." },
         ],
         task: "15 min: model a 'team workspace with members and roles' in SQL. Add the constraints that make invalid states impossible, and write the two most common queries.",
         ai: "Models invent plausible but unindexed schemas. Ask the agent to list the access patterns first, then check each query against the indexes it created.",
@@ -123,7 +123,7 @@ const TRACKS = [
         ],
         senior: "Treat review as risk-based. Auth, money, data deletion, migrations and concurrency get line-by-line human review; UI copy and glue code get automated gates plus a skim. Write that policy down so the team applies it the same way.",
         quiz: [
-          { q: "'Slopsquatting' is…", options: ["sloppy indentation", "attackers publishing packages under names AI models hallucinate", "squashing commits badly", "a CSS layout bug"], answer: 1, why: "Models repeatedly suggest the same nonexistent package names; attackers register them with malware inside." },
+          { q: "'Slopsquatting' is…", options: ["registering domains that look like npm's", "attackers publishing packages under names AI models hallucinate", "squashing commits badly", "AI models copying licensed code without attribution"], answer: 1, why: "Models repeatedly suggest the same nonexistent package names; attackers register them with malware inside." },
           { q: "An agent PR has 100% coverage but every test mocks the function under test. Coverage tells you…", options: ["the code is correct", "almost nothing about correctness", "the mocks are correct", "it's safe to merge"], answer: 1, why: "Coverage only says lines ran. Mutation testing or a test that fails before the fix gives real evidence." },
         ],
         task: "15 min: take a recent AI-written PR (yours or a teammate's) and review only the tests. Write down one behavior that isn't really tested.",
@@ -226,7 +226,7 @@ const TRACKS = [
         ],
         senior: "Put a gateway in front for cross-cutting concerns (auth, rate limits, quotas, logging) so every style gets them the same way, and keep error and pagination conventions consistent across styles.",
         quiz: [
-          { q: "Streaming LLM tokens to a browser usually uses…", options: ["SOAP", "Server-Sent Events", "FTP", "GraphQL subscriptions only"], answer: 1, why: "SSE is simple one-way streaming over HTTP, which is exactly what token streaming needs." },
+          { q: "Streaming LLM tokens to a browser usually uses…", options: ["gRPC unary calls", "Server-Sent Events", "long polling only", "GraphQL subscriptions only"], answer: 1, why: "SSE is simple one-way streaming over HTTP, which is exactly what token streaming needs." },
           { q: "How should a webhook receiver verify a request really came from the sender?", options: ["check the IP only", "verify an HMAC signature over the body and timestamp", "trust the User-Agent", "require HTTPS only"], answer: 1, why: "A signature with a shared secret, plus a timestamp to stop replays, proves origin and integrity." },
         ],
         task: "15 min: list the API boundaries in your system (public, internal, realtime, partner) and the style each uses. Is any of them the wrong fit?",
@@ -279,7 +279,7 @@ const TRACKS = [
         ],
         senior: "Draw every saga's failure matrix: for each step failing, which compensations run, and what if a compensation fails? Unhandled cells are where money goes missing.",
         quiz: [
-          { q: "In a booking saga the payment succeeded but the hotel reservation failed. What runs?", options: ["a database rollback across services", "a compensating action: refund the payment", "nothing", "a retry forever"], answer: 1, why: "Each committed local step is undone by its compensation." },
+          { q: "In a booking saga the payment succeeded but the hotel reservation failed. What runs?", options: ["a database rollback across services", "a compensating action: refund the payment", "retry the hotel reservation until it succeeds", "a retry forever"], answer: 1, why: "Each committed local step is undone by its compensation." },
         ],
         task: "20 min: pick one multi-service flow and write its saga: steps, compensations, and what happens when a compensation itself fails.",
         ai: "Agents write happy-path orchestration well. Make them write the failure matrix as tests before the implementation.",
@@ -350,7 +350,7 @@ const TRACKS = [
         ],
         senior: "Mentoring tip: give juniors a project with a real user and a deadline, and review their PRs like a colleague's. Shipping one thing teaches more than five courses.",
         quiz: [
-          { q: "The best way to learn fundamentals as a beginner is usually…", options: ["try a new framework each week", "build one project end to end on one stack", "only watch tutorials", "learn five languages at once"], answer: 1, why: "End-to-end projects force you through git, SQL, HTTP and deployment, the parts tutorials skip." },
+          { q: "The best way to learn fundamentals as a beginner is usually…", options: ["try a new framework each week", "build one project end to end on one stack", "only watch tutorials", "memorize the framework's API first"], answer: 1, why: "End-to-end projects force you through git, SQL, HTTP and deployment, the parts tutorials skip." },
         ],
         task: "30 min: write a one-paragraph spec for your project (users, 3 features, the tables), `git init` it, and make the first commit.",
         ai: "Use AI as a tutor, not a ghostwriter: ask it to explain errors and review your code, but type the code yourself at first. You learn by struggling a little.",
@@ -452,7 +452,7 @@ const TRACKS = [
         ],
         senior: "Operate it, don't just query it: monitor replication lag, transaction age, bloat and checkpoint behavior, and rehearse restores. A backup you haven't restored is a hope, not a backup.",
         quiz: [
-          { q: "A transaction has been open for 6 hours in PostgreSQL. A likely side effect?", options: ["nothing", "VACUUM can't remove dead rows, so tables bloat", "faster queries", "replication stops"], answer: 1, why: "Old snapshots keep dead row versions visible, so they can't be cleaned up." },
+          { q: "A transaction has been open for 6 hours in PostgreSQL. A likely side effect?", options: ["queries get faster because snapshots are cached", "VACUUM can't remove dead rows, so tables bloat", "all writes block until it commits", "replication stops"], answer: 1, why: "Old snapshots keep dead row versions visible, so they can't be cleaned up." },
           { q: "Which structure favors heavy write workloads?", options: ["B-tree", "LSM tree", "hash index", "bitmap index"], answer: 1, why: "LSM trees turn random writes into sequential appends, compacting later." },
         ],
         task: "20 min: in Postgres, run `SELECT xmin, xmax, * FROM some_table LIMIT 5`, update a row, and look again. You just watched MVCC.",
@@ -477,8 +477,8 @@ const TRACKS = [
         ],
         senior: "Containers are just Linux processes with namespaces and cgroups. Knowing that explains OOM kills, PID 1 signal problems, and why `localhost` inside a container isn't your laptop.",
         quiz: [
-          { q: "Which command shows what's listening on port 8080?", options: ["df -h", "ss -tlnp (or lsof -i :8080)", "chmod 8080", "top -p 8080"], answer: 1, why: "ss lists sockets; -t TCP, -l listening, -n numeric, -p process." },
-          { q: "Kubernetes sends SIGTERM to your pod. A well-behaved app…", options: ["ignores it", "stops taking new work, finishes in-flight requests, exits", "exits immediately", "restarts itself"], answer: 1, why: "Graceful shutdown prevents dropped requests during deploys." },
+          { q: "Which command shows what's listening on port 8080?", options: ["df -h", "ss -tlnp (or lsof -i :8080)", "netstat -i", "top -p 8080"], answer: 1, why: "ss lists sockets; -t TCP, -l listening, -n numeric, -p process." },
+          { q: "Kubernetes sends SIGTERM to your pod. A well-behaved app…", options: ["flushes logs and keeps running", "stops taking new work, finishes in-flight requests, exits", "exits immediately", "restarts itself"], answer: 1, why: "Graceful shutdown prevents dropped requests during deploys." },
         ],
         task: "15 min: with one shell pipeline, find the top 10 IPs or endpoints in a log file. Then check that your app shuts down cleanly on `kill -TERM`.",
         ai: "Ask an AI for the one-liner, then ask it to explain each part. Shell is where copy-paste without understanding gets dangerous (`rm -rf` with an empty variable).",
@@ -504,7 +504,7 @@ const TRACKS = [
         senior: "Know your load balancers: L4 (TCP, fast, protocol-agnostic) vs L7 (HTTP-aware routing, TLS termination, retries). Mismatched idle timeouts between LB and app cause mysterious 502s.",
         quiz: [
           { q: "HTTP/3 runs on top of…", options: ["TCP", "QUIC over UDP", "WebSockets", "SCTP"], answer: 1, why: "QUIC moves reliability and encryption into a UDP-based transport, avoiding TCP head-of-line blocking." },
-          { q: "A dependency hangs and your service stops responding entirely. The likely missing piece?", options: ["more CPU", "timeouts on outbound calls", "HTTP/3", "a CDN"], answer: 1, why: "Without timeouts, threads or connections pile up waiting until nothing is left." },
+          { q: "A dependency hangs and your service stops responding entirely. The likely missing piece?", options: ["a bigger connection pool", "timeouts on outbound calls", "HTTP/3", "a CDN"], answer: 1, why: "Without timeouts, threads or connections pile up waiting until nothing is left." },
         ],
         task: "10 min: run `curl -w '%{time_connect} %{time_appconnect} %{time_starttransfer}\\n' -o /dev/null -s https://your-api` and see where the time goes.",
         ai: "Paste a `curl -v` output into an AI and ask it to explain each line. It's a fast way to learn the TLS and HTTP details.",
@@ -528,7 +528,7 @@ const TRACKS = [
         ],
         senior: "Know the specialized tools: tries for prefix search, graphs and BFS for dependency resolution, Bloom filters for 'definitely not present', HyperLogLog for approximate distinct counts at scale.",
         quiz: [
-          { q: "Checking 10,000 ids against an array of 10,000 with `includes` in a loop is roughly…", options: ["10,000 operations", "100 million operations", "20,000 operations", "constant"], answer: 1, why: "O(n × m). Converting to a Set makes it about 20,000." },
+          { q: "Checking 10,000 ids against an array of 10,000 with `includes` in a loop is roughly…", options: ["10,000 operations", "100 million operations", "20,000 operations", "about 1 million operations"], answer: 1, why: "O(n × m). Converting to a Set makes it about 20,000." },
         ],
         task: "15 min: search your codebase for `.includes(`, `.find(` or `in list` inside loops over large collections. Fix one with a Set or Map.",
         ai: "Ask the model for the time and space complexity of its own code. It's usually right, and the question makes it reconsider its choices.",
@@ -578,8 +578,8 @@ const TRACKS = [
         ],
         senior: "Prefer designs without shared mutable state: single-writer per entity, message passing, immutable data. Most concurrency bugs disappear when there's nothing to fight over.",
         quiz: [
-          { q: "Best fix for duplicate bookings from simultaneous requests?", options: ["check twice", "a unique constraint (or atomic upsert) in the database", "a sleep", "a frontend button disable"], answer: 1, why: "The database enforces it atomically; application checks can always interleave." },
-          { q: "What are fencing tokens for?", options: ["rate limiting", "rejecting writes from a lock holder whose lock already expired", "encrypting locks", "load balancing"], answer: 1, why: "A monotonically increasing token lets storage refuse writes from an old holder." },
+          { q: "Best fix for duplicate bookings from simultaneous requests?", options: ["check twice", "a unique constraint (or atomic upsert) in the database", "a retry with backoff", "a frontend button disable"], answer: 1, why: "The database enforces it atomically; application checks can always interleave." },
+          { q: "What are fencing tokens for?", options: ["rate limiting", "rejecting writes from a lock holder whose lock already expired", "making lock acquisition faster", "load balancing"], answer: 1, why: "A monotonically increasing token lets storage refuse writes from an old holder." },
         ],
         task: "15 min: find one 'if not exists then create' in your code. Fire 20 concurrent requests at it (`xargs -P 20 curl ...`) and see whether duplicates appear.",
         ai: "Models write check-then-act code constantly. Ask: 'what happens if two of these run at the same time?' as a standard review question.",
@@ -648,7 +648,7 @@ const TRACKS = [
         ],
         senior: "Explain these five facts to your product team. Most bad AI feature ideas assume the model 'knows' things or 'remembers' users, and die once people understand the context window.",
         quiz: [
-          { q: "A chatbot 'forgets' what the user said yesterday. Why?", options: ["a bug", "the model only sees what's in its current context window", "low temperature", "too many tokens"], answer: 1, why: "Memory across sessions only exists if your app stores it and puts it back into the context." },
+          { q: "A chatbot 'forgets' what the user said yesterday. Why?", options: ["the model's weights reset between sessions", "the model only sees what's in its current context window", "low temperature", "too many tokens"], answer: 1, why: "Memory across sessions only exists if your app stores it and puts it back into the context." },
         ],
         task: "15 min: paste the same question into an AI chat three times at default settings. Compare the answers, then ask about something after its training cutoff and watch what it does.",
         ai: "Ask the model to explain tokens and embeddings with an example from your own codebase. Teaching yourself with it is a perfectly good use.",
@@ -672,8 +672,8 @@ const TRACKS = [
         ],
         senior: "Put a thin gateway in front of providers: one place for keys, rate limits, cost caps, model routing, caching and logging. It also makes switching providers a config change.",
         quiz: [
-          { q: "Your app inserts an LLM's summary into the page with innerHTML. The risk is…", options: ["none, the model is trusted", "XSS via injected content", "slower rendering", "higher token cost"], answer: 1, why: "Text from a model can carry attacker-controlled content (for example from a retrieved web page). OWASP calls this improper output handling." },
-          { q: "The best first defense against malformed model JSON is…", options: ["ask nicely in the prompt", "structured outputs plus schema validation with a fallback", "a bigger model", "regex"], answer: 1, why: "Structured output modes reduce malformed JSON; validation catches the rest." },
+          { q: "Your app inserts an LLM's summary into the page with innerHTML. The risk is…", options: ["higher memory use in the browser", "XSS via injected content", "slower rendering", "higher token cost"], answer: 1, why: "Text from a model can carry attacker-controlled content (for example from a retrieved web page). OWASP calls this improper output handling." },
+          { q: "The best first defense against malformed model JSON is…", options: ["a few-shot example of valid JSON", "structured outputs plus schema validation with a fallback", "a bigger model", "regex"], answer: 1, why: "Structured output modes reduce malformed JSON; validation catches the rest." },
         ],
         task: "15 min: wrap one LLM call in your codebase with a timeout, schema validation and a fallback. Log model, latency and tokens.",
         ai: "Ask your coding agent to write the failure tests first: timeout, invalid JSON, refusal, empty answer. Agents tend to only code the happy path.",
@@ -697,8 +697,8 @@ const TRACKS = [
         ],
         senior: "Evals are a product decision. Agree with product owners what 'good enough' means per use case (for example 95% correct on refunds, 80% on small talk) and which failures are unacceptable at any rate.",
         quiz: [
-          { q: "Why run each eval case several times?", options: ["to use the budget", "outputs vary, so one run hides flakiness", "the API requires it", "to warm the cache"], answer: 1, why: "A pass rate over several trials shows how reliable the behavior really is." },
-          { q: "Before relying on an LLM judge you should…", options: ["use the biggest model", "compare its grades with human labels on a sample", "ask it to be strict", "nothing"], answer: 1, why: "Judges have biases (length, position, self-preference). Measure agreement with humans first." },
+          { q: "Why run each eval case several times?", options: ["to average out network latency", "outputs vary, so one run hides flakiness", "the API requires it", "to warm the cache"], answer: 1, why: "A pass rate over several trials shows how reliable the behavior really is." },
+          { q: "Before relying on an LLM judge you should…", options: ["use the biggest model", "compare its grades with human labels on a sample", "ask it to be strict", "run it at temperature 0"], answer: 1, why: "Judges have biases (length, position, self-preference). Measure agreement with humans first." },
         ],
         task: "20 min: write 20 eval cases for one AI feature in a JSONL file, with a code-based check for each. Run it 3 times and note the pass rate.",
         ai: "Use the model to generate adversarial variants of your real cases, then have a human label them. Never let the model write both the cases and the answers unchecked.",
@@ -722,7 +722,7 @@ const TRACKS = [
         ],
         senior: "Define an SLO for AI features like any other: for example 'p95 latency < 4s and 97% valid structured output over 28 days', with an error budget that pauses prompt experiments when it's burned.",
         quiz: [
-          { q: "Answers changed overnight without a deploy. Most likely cause and fix?", options: ["cosmic rays", "a floating model alias got updated; pin a snapshot", "the database", "DNS"], answer: 1, why: "Aliases can point to new model versions. Pin, then upgrade deliberately behind evals." },
+          { q: "Answers changed overnight without a deploy. Most likely cause and fix?", options: ["prompt caching returned stale answers", "a floating model alias got updated; pin a snapshot", "the database", "DNS"], answer: 1, why: "Aliases can point to new model versions. Pin, then upgrade deliberately behind evals." },
         ],
         task: "15 min: add model id, token counts, latency and cost as attributes on the span or log line of one AI call. Build one chart of cost per request.",
         ai: "Agents can turn a week of trace data into an eval set. Ask for the 30 most different failures, then label them yourself.",
@@ -794,8 +794,8 @@ const TRACKS = [
         ],
         senior: "Fewer, better-described tools beat many overlapping ones. Tool names, descriptions and error messages are the model's whole interface; review them like a public API.",
         quiz: [
-          { q: "With function calling, who executes the function?", options: ["the model provider", "your application code", "the browser", "nobody, it's simulated"], answer: 1, why: "The model only proposes a call; your code decides whether and how to run it." },
-          { q: "To benefit from prompt caching, put…", options: ["the user question first", "stable content (system, tools, docs) first, variable content last", "everything in one message", "random order"], answer: 1, why: "Caching matches on the prefix, so the stable part must come first." },
+          { q: "With function calling, who executes the function?", options: ["the model provider", "your application code", "the browser", "an MCP server, automatically"], answer: 1, why: "The model only proposes a call; your code decides whether and how to run it." },
+          { q: "To benefit from prompt caching, put…", options: ["the user question first", "stable content (system, tools, docs) first, variable content last", "everything in one message", "tool definitions last, after the user message"], answer: 1, why: "Caching matches on the prefix, so the stable part must come first." },
         ],
         task: "15 min: move one inline prompt into its own versioned file with a typed input and two eval cases.",
         ai: "Ask the model to critique your prompt for ambiguity before you test it. It's good at spotting instructions that can be read two ways.",
@@ -962,7 +962,7 @@ const TRACKS = [
         ],
         senior: "Ask whether you need Kubernetes at all. A managed container service (Cloud Run, ECS, Fly, Container Apps) often gives 80% of the value with a fraction of the operations work.",
         quiz: [
-          { q: "Your liveness probe calls the database. The DB has a 30s hiccup. What happens?", options: ["nothing", "every pod restarts at once, making it worse", "traffic pauses gracefully", "the DB scales"], answer: 1, why: "Liveness failure means restart. Dependency checks belong in readiness, if anywhere." },
+          { q: "Your liveness probe calls the database. The DB has a 30s hiccup. What happens?", options: ["traffic shifts to the healthy pods only", "every pod restarts at once, making it worse", "traffic pauses gracefully", "the readiness probe takes over"], answer: 1, why: "Liveness failure means restart. Dependency checks belong in readiness, if anywhere." },
           { q: "What is the Kubernetes project's recommended successor to Ingress?", options: ["Service Mesh", "Gateway API", "NodePort", "kube-proxy"], answer: 1, why: "Gateway API is the role-oriented, more expressive successor." },
         ],
         task: "15 min: check your probes. Does liveness depend on anything outside the process? Do all containers have memory requests and limits?",
@@ -987,7 +987,7 @@ const TRACKS = [
         ],
         senior: "Measure delivery with the DORA metrics (deploy frequency, lead time, change failure rate, time to restore). They tell you where the pipeline really hurts.",
         quiz: [
-          { q: "Why pin a GitHub Action to a commit SHA instead of `@v4`?", options: ["faster", "tags can be moved to malicious code", "required by GitHub", "smaller logs"], answer: 1, why: "A tag is mutable; an attacker with repo access can repoint it. A SHA is immutable." },
+          { q: "Why pin a GitHub Action to a commit SHA instead of `@v4`?", options: ["tags expire after 90 days", "tags can be moved to malicious code", "required by GitHub", "Dependabot can't update tag references"], answer: 1, why: "A tag is mutable; an attacker with repo access can repoint it. A SHA is immutable." },
           { q: "The safest way for CI to reach your cloud account is…", options: ["an admin key in repo secrets", "OIDC federation with short-lived, scoped tokens", "a shared service password", "SSH keys"], answer: 1, why: "Nothing long-lived to steal, and the trust can be scoped to one repo and branch." },
         ],
         task: "15 min: grep your workflows for `uses:` lines pinned to tags. Pin one with its SHA (tools like pinact or Dependabot can automate this) and set `permissions: contents: read` at the top.",
@@ -1062,7 +1062,7 @@ const TRACKS = [
         ],
         senior: "Limit blast radius by splitting state per environment and component. A typo in a monolithic state file can plan to destroy the production database.",
         quiz: [
-          { q: "Someone changed a security group by hand in the console. What does the next plan show?", options: ["nothing", "drift: a diff to revert the manual change", "an error", "a new resource"], answer: 1, why: "IaC converges to the code; manual changes show up as differences to undo." },
+          { q: "Someone changed a security group by hand in the console. What does the next plan show?", options: ["the plan ignores changes made in the console", "drift: a diff to revert the manual change", "an error", "a new resource"], answer: 1, why: "IaC converges to the code; manual changes show up as differences to undo." },
         ],
         task: "15 min: run a plan against an environment you own with no code changes. Is it empty? If not, you've found drift.",
         ai: "Agents write good HCL, but always read the plan output yourself, especially any line that says destroy or replace.",
@@ -1111,7 +1111,7 @@ const TRACKS = [
         ],
         senior: "For risky rewrites use shadow traffic or dark launches: send real requests to the new path, compare results, and discard its output until it matches.",
         quiz: [
-          { q: "Why must schema changes be backward compatible during a rolling deploy?", options: ["for style", "old and new app versions run against the same database at once", "the database requires it", "for caching"], answer: 1, why: "Until the rollout finishes, both versions serve traffic." },
+          { q: "Why must schema changes be backward compatible during a rolling deploy?", options: ["migrations only run after every pod restarts", "old and new app versions run against the same database at once", "the database requires it", "for caching"], answer: 1, why: "Until the rollout finishes, both versions serve traffic." },
         ],
         task: "15 min: count the feature flags in your codebase and find the oldest one. Can it be deleted?",
         ai: "Ask an agent to remove a fully rolled-out flag. It's a perfect agent task: mechanical, testable and low-risk.",
@@ -1257,7 +1257,7 @@ const TRACKS = [
         ],
         senior: "Do the authorization outside the model. The model can request an action; deterministic code checks whether this user may do it on this object. The model is never the security boundary.",
         quiz: [
-          { q: "The 'lethal trifecta' is…", options: ["XSS, CSRF, SQLi", "private data, untrusted content, and an exfiltration channel", "three failed logins", "CPU, memory, disk"], answer: 1, why: "With all three, an injected instruction can read your data and send it out." },
+          { q: "The 'lethal trifecta' is…", options: ["XSS, CSRF, SQLi", "private data, untrusted content, and an exfiltration channel", "model, prompt and tool", "prompt injection, jailbreaks and hallucination"], answer: 1, why: "With all three, an injected instruction can read your data and send it out." },
           { q: "Best defense against an agent deleting data after reading a malicious README?", options: ["a better system prompt", "no delete tool, or human confirmation, enforced in code", "a bigger model", "temperature 0"], answer: 1, why: "Prompts can be overridden; capability limits enforced in code can't." },
         ],
         task: "15 min: list the tools your AI feature or agent can call. Mark each read or write, and internal or external. Any agent with private data + untrusted input + an external write needs a fix.",
@@ -1335,7 +1335,7 @@ const TRACKS = [
         senior: "Run game days: rehearse a region failure or a database failover with the on-call team. The first rehearsal always finds a broken runbook, so better then than at 3 a.m.",
         quiz: [
           { q: "Three service layers each retry 3 times (4 attempts). Worst case attempts on the bottom service per user request?", options: ["4", "12", "64", "9"], answer: 2, why: "4 × 4 × 4 = 64. Retry storms turn a blip into an outage." },
-          { q: "Why add jitter to retry backoff?", options: ["to look random", "so clients don't retry in synchronized waves", "to reduce latency", "it's required by HTTP"], answer: 1, why: "Without jitter, thousands of clients hit the recovering service at the same instants." },
+          { q: "Why add jitter to retry backoff?", options: ["to spread load across regions", "so clients don't retry in synchronized waves", "to reduce latency", "to make retries idempotent"], answer: 1, why: "Without jitter, thousands of clients hit the recovering service at the same instants." },
         ],
         task: "20 min: map the retries in one call chain you own. Count worst-case attempts, then remove retries from all but one layer.",
         ai: "Generated clients love naive retry loops. Make 'retry policy' an explicit item in AI code review.",
@@ -1360,7 +1360,7 @@ const TRACKS = [
         ],
         senior: "Run a header scanner in CI and track CSP violation reports. They reveal XSS attempts and third-party scripts you didn't know you were loading.",
         quiz: [
-          { q: "What does CORS actually control?", options: ["which clients can call your server", "which origins' browser JavaScript may read your responses", "encryption", "rate limits"], answer: 1, why: "It's a browser relaxation of the same-origin policy, not server-side access control." },
+          { q: "What does CORS actually control?", options: ["which clients can call your server", "which origins' browser JavaScript may read your responses", "which cookies are sent cross-site", "rate limits"], answer: 1, why: "It's a browser relaxation of the same-origin policy, not server-side access control." },
           { q: "The strongest browser mitigation against XSS is…", options: ["CORS", "a strict Content-Security-Policy", "HTTPS", "SameSite cookies"], answer: 1, why: "CSP stops injected scripts from running even when escaping fails somewhere." },
         ],
         task: "10 min: scan your site with securityheaders.com (or `curl -I`) and add one missing header.",
@@ -1386,7 +1386,7 @@ const TRACKS = [
         ],
         senior: "Do privacy reviews (a DPIA for high-risk processing) as part of design, and keep a data map. It's the fastest way to answer regulators, customers and incident responders.",
         quiz: [
-          { q: "A user requests erasure. Which is easy to forget?", options: ["the users table", "search indexes, analytics and vector stores", "the login page", "the CDN logo"], answer: 1, why: "Personal data spreads into derived stores; erasure has to follow it." },
+          { q: "A user requests erasure. Which is easy to forget?", options: ["the users table", "search indexes, analytics and vector stores", "the session store", "the password-reset tokens table"], answer: 1, why: "Personal data spreads into derived stores; erasure has to follow it." },
         ],
         task: "15 min: grep a day of your production logs for '@' or 'Bearer'. Anything personal or secret there should be redacted.",
         ai: "Prompts and AI provider logs are personal-data destinations too. Check retention and training settings with each provider.",
@@ -1410,7 +1410,7 @@ const TRACKS = [
         ],
         senior: "Treat developer laptops and CI runners as production: short-lived publish credentials (trusted publishing), hardware keys for maintainers, and a rehearsed 'a dependency is compromised' playbook (find usage, pin, rotate secrets).",
         quiz: [
-          { q: "Why set a minimum release age for dependency updates?", options: ["newer is slower", "most malicious releases are detected and removed within days", "to save bandwidth", "it's required by npm"], answer: 1, why: "A short delay lets the community catch compromised versions before you install them." },
+          { q: "Why set a minimum release age for dependency updates?", options: ["older versions have fewer CVEs", "most malicious releases are detected and removed within days", "lockfiles require it", "it's required by npm"], answer: 1, why: "A short delay lets the community catch compromised versions before you install them." },
         ],
         task: "15 min: run `npm ls --all | wc -l` (or your ecosystem's equivalent). Then check Scorecard for your three most critical direct dependencies.",
         ai: "Agents add dependencies freely. Make 'no new dependency without justification' a project rule, and check each one exists and is the intended package.",
@@ -1556,7 +1556,7 @@ const TRACKS = [
         ],
         senior: "Automate your lab with IaC (Vagrant, Terraform, Ludus or GOAD for Active Directory). Reproducible labs let you test detections and train others.",
         quiz: [
-          { q: "Why keep your lab on an isolated network?", options: ["faster scans", "vulnerable targets and malware samples must not reach real devices", "it's required by Kali", "to save bandwidth"], answer: 1, why: "Intentionally vulnerable machines are easy to compromise; isolation protects everything else." },
+          { q: "Why keep your lab on an isolated network?", options: ["so your ISP doesn't block the scans", "vulnerable targets and malware samples must not reach real devices", "it's required by Kali", "VMs can't use bridged networking"], answer: 1, why: "Intentionally vulnerable machines are easy to compromise; isolation protects everything else." },
         ],
         task: "45 min: set up Kali and DVWA or Juice Shop on a host-only network, snapshot both, and run your first nmap scan.",
         ai: "LLMs are great tutors for tool flags and output. Paste an nmap result and ask what to look at next, then verify the reasoning yourself.",
@@ -1630,8 +1630,8 @@ const TRACKS = [
         ],
         senior: "Escalation paths are the best argument for least privilege. Turn your findings into hardening baselines (CIS Benchmarks) that ops can apply everywhere.",
         quiz: [
-          { q: "`sudo -l` shows you can run `vim` as root without a password. Impact?", options: ["none", "full root: vim can spawn a shell", "only file edits", "only read access"], answer: 1, why: "Many editors and tools can execute commands; GTFOBins documents them." },
-          { q: "A container has `/var/run/docker.sock` mounted. What does that usually mean?", options: ["nothing", "you can control the Docker daemon and get root on the host", "faster builds", "read-only logs"], answer: 1, why: "The Docker API can start a privileged container that mounts the host filesystem." },
+          { q: "`sudo -l` shows you can run `vim` as root without a password. Impact?", options: ["only vim's own config files can be edited", "full root: vim can spawn a shell", "only file edits", "only read access"], answer: 1, why: "Many editors and tools can execute commands; GTFOBins documents them." },
+          { q: "A container has `/var/run/docker.sock` mounted. What does that usually mean?", options: ["you can read other containers' logs only", "you can control the Docker daemon and get root on the host", "you can build images but not run them", "read-only logs"], answer: 1, why: "The Docker API can start a privileged container that mounts the host filesystem." },
         ],
         task: "30 min: do a Linux privilege escalation room on TryHackMe or Hack The Box Academy and write down the misconfiguration behind each step.",
         ai: "Agents running on your machines are a new low-privileged user. Apply the same rules: no sudo, no Docker socket, no secrets in their environment.",
@@ -1681,7 +1681,7 @@ const TRACKS = [
         ],
         senior: "Run CSPM tools (Prowler, ScoutSuite) continuously and treat findings like bugs with owners. Most cloud breaches use misconfigurations a scanner would have flagged.",
         quiz: [
-          { q: "An SSRF can reach 169.254.169.254 on an AWS VM. Best single mitigation?", options: ["a WAF rule", "enforce IMDSv2 (session tokens) on all instances", "disable logging", "use a bigger instance"], answer: 1, why: "IMDSv2 requires a PUT-issued token that simple SSRF can't obtain." },
+          { q: "An SSRF can reach 169.254.169.254 on an AWS VM. Best single mitigation?", options: ["a WAF rule", "enforce IMDSv2 (session tokens) on all instances", "rotate access keys weekly", "move the app to a private subnet"], answer: 1, why: "IMDSv2 requires a PUT-issued token that simple SSRF can't obtain." },
         ],
         task: "30 min: run Prowler (or your cloud's security scanner) against a sandbox account and fix the top three findings.",
         ai: "AI coding agents with cloud credentials are a fresh attack path. Give them read-only, short-lived, scoped roles, and log everything they call.",
@@ -1706,7 +1706,7 @@ const TRACKS = [
         ],
         senior: "Build a detection pipeline with CI: rules tested against recorded attack data on every change. Detection engineering is software engineering for the SOC.",
         quiz: [
-          { q: "Why prefer behavior-based detections over IP and hash indicators?", options: ["they're cheaper", "attackers change indicators easily but reuse techniques", "SIEMs require it", "they never false-positive"], answer: 1, why: "Techniques sit higher on the 'pyramid of pain' and are costly for attackers to change." },
+          { q: "Why prefer behavior-based detections over IP and hash indicators?", options: ["they also catch zero-day exploits", "attackers change indicators easily but reuse techniques", "SIEMs require it", "they never false-positive"], answer: 1, why: "Techniques sit higher on the 'pyramid of pain' and are costly for attackers to change." },
         ],
         task: "30 min: run one Atomic Red Team test in your lab and write a Sigma rule that catches it.",
         ai: "LLMs speed up triage and rule writing. Keep humans deciding what an alert means, and test AI-written rules against real attack data.",
@@ -1730,7 +1730,7 @@ const TRACKS = [
         ],
         senior: "On the receiving side, run a vulnerability disclosure program with a security.txt, a safe-harbor policy and a response SLA. It turns strangers who find bugs into allies.",
         quiz: [
-          { q: "The most important part of a bug bounty report is…", options: ["a long intro about yourself", "clear impact and reproducible steps", "a CVSS score only", "screenshots of every tool"], answer: 1, why: "Triagers must reproduce and understand the risk quickly to validate and pay." },
+          { q: "The most important part of a bug bounty report is…", options: ["a detailed history of your recon", "clear impact and reproducible steps", "a CVSS score only", "screenshots of every tool"], answer: 1, why: "Triagers must reproduce and understand the risk quickly to validate and pay." },
         ],
         task: "20 min: read three disclosed reports on HackerOne Hacktivity for one vulnerability class and note what made them convincing.",
         ai: "Autonomous AI hunters have reached the top of public bounty leaderboards. The human edge is now in chaining bugs, business logic and creative scope reading.",
@@ -1755,7 +1755,7 @@ const TRACKS = [
         ],
         senior: "As a builder, run fuzzers in CI for every parser and decoder you own. It's the most cost-effective way to find the bugs attackers would.",
         quiz: [
-          { q: "ASLR mainly makes exploitation harder by…", options: ["encrypting memory", "randomizing where code and data live, so attackers need an info leak", "blocking all overflows", "removing the stack"], answer: 1, why: "Without knowing addresses, hard-coded jumps fail; leaks bypass it." },
+          { q: "ASLR mainly makes exploitation harder by…", options: ["encrypting memory", "randomizing where code and data live, so attackers need an info leak", "blocking all overflows", "checking array bounds at runtime"], answer: 1, why: "Without knowing addresses, hard-coded jumps fail; leaks bypass it." },
         ],
         task: "45 min: fuzz a small parsing function with libFuzzer or AFL++ with AddressSanitizer on, and triage the first crash.",
         ai: "Google's Big Sleep and other AI systems have found real vulnerabilities in widely used software. AI-assisted fuzzing harness generation is now standard practice.",
@@ -1870,7 +1870,7 @@ const TRACKS = [
         ],
         senior: "Capture repeated workflows as reusable units (skills, slash commands, scripts) so the whole team gets the same quality. Measure: how often agent PRs merge without rework, and why the others didn't.",
         quiz: [
-          { q: "The single biggest improvement to agent output quality is usually…", options: ["a longer prompt", "a way for it to verify its own work (tests, types, running the app)", "a different font", "more politeness"], answer: 1, why: "A feedback loop lets the agent find and fix its own mistakes before you see them." },
+          { q: "The single biggest improvement to agent output quality is usually…", options: ["a longer prompt", "a way for it to verify its own work (tests, types, running the app)", "a bigger context window", "a more capable model"], answer: 1, why: "A feedback loop lets the agent find and fix its own mistakes before you see them." },
         ],
         task: "15 min: write or improve an AGENTS.md for one repo: how to build, test and lint, the conventions, and three 'never' rules.",
         ai: "This whole lesson is the AI twist. Extra: ask the agent to critique your AGENTS.md after a session. Where did it get confused?",
@@ -1895,8 +1895,8 @@ const TRACKS = [
         ],
         senior: "Decide what your company exposes as MCP servers (internal docs, tickets, observability, deploy status) and who owns them. It's an internal platform; it needs auth, audit logs and versioning like any other API.",
         quiz: [
-          { q: "Which MCP transport is meant for remote servers?", options: ["stdio", "Streamable HTTP", "WebRTC", "SMTP"], answer: 1, why: "stdio is for local processes; Streamable HTTP replaced the older HTTP+SSE transport for remote ones." },
-          { q: "In MCP, a 'resource' is…", options: ["a CPU quota", "data the server exposes for the model or user to read", "a tool call", "a billing unit"], answer: 1, why: "Tools act; resources provide context to read." },
+          { q: "Which MCP transport is meant for remote servers?", options: ["stdio", "Streamable HTTP", "WebSockets", "gRPC"], answer: 1, why: "stdio is for local processes; Streamable HTTP replaced the older HTTP+SSE transport for remote ones." },
+          { q: "In MCP, a 'resource' is…", options: ["a CPU quota", "data the server exposes for the model or user to read", "a tool call", "a long-running task"], answer: 1, why: "Tools act; resources provide context to read." },
         ],
         task: "20 min: using the official SDK in your main language, build a stdio MCP server with one read-only tool (for example 'search my notes folder') and connect it to your AI client.",
         ai: "Check the spec version your client supports. Releases are dated (2025-11-25, 2026-07-28) and the stateless 2026 revision changed the wire protocol, so old and new peers may not interoperate.",
@@ -2043,7 +2043,7 @@ const TRACKS = [
         ],
         senior: "Write an 'AI in CI' policy: which repos, which triggers, which permissions, who approves. It saves you from the inevitable incident where a bot pushes to main.",
         quiz: [
-          { q: "A workflow runs an agent with a write token on any new issue comment. The risk?", options: ["slow CI", "anyone can inject instructions and get write access", "too many comments", "none"], answer: 1, why: "Untrusted text plus write capability is the classic injection setup." },
+          { q: "A workflow runs an agent with a write token on any new issue comment. The risk?", options: ["slow CI", "anyone can inject instructions and get write access", "too many comments", "the agent may use too many tokens"], answer: 1, why: "Untrusted text plus write capability is the classic injection setup." },
         ],
         task: "15 min: review one AI workflow in your CI. Who can trigger it, and what token and secrets does it get?",
         ai: "Run an agent over your workflows to list every trigger and permission in one table. Then reduce them.",
@@ -2067,7 +2067,7 @@ const TRACKS = [
         ],
         senior: "Decide where determinism belongs. Put fixed business rules in code and use the agent only where judgment adds value. Most production 'agents' are mostly workflow with a few agentic steps.",
         quiz: [
-          { q: "An agent process crashes after the payment tool ran but before it recorded success. What prevents a double charge on retry?", options: ["a bigger model", "an idempotent payment tool plus durable step state", "a longer timeout", "nothing"], answer: 1, why: "Idempotency keys and checkpointed state make retries safe." },
+          { q: "An agent process crashes after the payment tool ran but before it recorded success. What prevents a double charge on retry?", options: ["a bigger model", "an idempotent payment tool plus durable step state", "a longer timeout", "retrying the whole agent run from the start"], answer: 1, why: "Idempotency keys and checkpointed state make retries safe." },
         ],
         task: "30 min: write a minimal agent loop with one SDK: two tools, a turn limit, and logging of every step.",
         ai: "Have a coding agent build the first version, then read the loop line by line. You'll understand the agents you use every day much better.",
@@ -2163,7 +2163,7 @@ const TRACKS = [
         ],
         senior: "Write placement down as policy: which workload classes go where and why, reviewed yearly. That keeps decisions from being made by whoever set up the first account.",
         quiz: [
-          { q: "The strongest reason to go multi-cloud is…", options: ["it's modern", "a specific requirement like regulation or a unique service", "to use more YAML", "every cloud is cheaper"], answer: 1, why: "Without a concrete driver you pay double operations cost for little benefit." },
+          { q: "The strongest reason to go multi-cloud is…", options: ["it removes all vendor lock-in", "a specific requirement like regulation or a unique service", "to avoid learning any one cloud deeply", "every cloud is cheaper"], answer: 1, why: "Without a concrete driver you pay double operations cost for little benefit." },
         ],
         task: "10 min: list your top 3 workloads and tag each as steady or spiky, and sensitive or not. Is each one in the right place?",
         ai: "GPU workloads are a new placement question: rented GPUs, cloud, or API providers. Do the math per million tokens before buying hardware.",
@@ -2187,7 +2187,7 @@ const TRACKS = [
         ],
         senior: "Add 'where does this data go?' to design reviews, including logs, backups, analytics and AI calls. It's the question auditors ask first.",
         quiz: [
-          { q: "Data stored in an EU region of a US cloud provider is…", options: ["outside US law entirely", "resident in the EU, but possibly still reachable under US law", "illegal", "automatically sovereign"], answer: 1, why: "Residency is not sovereignty; the provider's jurisdiction matters too." },
+          { q: "Data stored in an EU region of a US cloud provider is…", options: ["outside US law entirely", "resident in the EU, but possibly still reachable under US law", "subject only to the laws of the provider's EU subsidiary", "automatically sovereign"], answer: 1, why: "Residency is not sovereignty; the provider's jurisdiction matters too." },
         ],
         task: "15 min: draw a data map for one feature: every place personal data is stored or sent, including logs and third-party APIs.",
         ai: "Prompts and RAG context are data transfers. Check provider data retention, training opt-outs and region options before sending customer data.",
@@ -2211,8 +2211,8 @@ const TRACKS = [
         ],
         senior: "Pick the rendering mode per route, not per app. A marketing page, a dashboard and a checkout have different freshness, personalization and SEO needs.",
         quiz: [
-          { q: "An edge function in Sydney makes 5 sequential queries to a database in Virginia. Result?", options: ["fast, it's edge", "slower than running in Virginia, about 5 ocean round trips", "the same", "it fails"], answer: 1, why: "Each query pays roughly 200ms of round trip. Compute should sit near its data." },
-          { q: "What did React2Shell (Dec 2025) remind teams of?", options: ["CSS is hard", "server-rendering frameworks are server attack surface and need fast patching", "edge is insecure", "SPAs are dead"], answer: 1, why: "Server components execute on your servers, so their bugs are server bugs." },
+          { q: "An edge function in Sydney makes 5 sequential queries to a database in Virginia. Result?", options: ["fast, it's edge", "slower than running in Virginia, about 5 ocean round trips", "the same", "faster, because the edge caches the queries"], answer: 1, why: "Each query pays roughly 200ms of round trip. Compute should sit near its data." },
+          { q: "What did React2Shell (Dec 2025) remind teams of?", options: ["client-side rendering is always safer", "server-rendering frameworks are server attack surface and need fast patching", "edge is insecure", "SPAs are dead"], answer: 1, why: "Server components execute on your servers, so their bugs are server bugs." },
         ],
         task: "10 min: list 5 routes of an app you know and pick SSG, SSR, ISR or client for each. Write one sentence of why.",
         ai: "Frameworks change fast and models lag. Make the agent read the current docs of your framework version (or give it a docs MCP server) before it writes routing code.",
@@ -2260,7 +2260,7 @@ const TRACKS = [
         ],
         senior: "Architects at this level spend most time on alignment: writing strategy, running design reviews, and choosing what not to standardize. 'Elevator' between the boardroom and the engine room.",
         quiz: [
-          { q: "Three teams each own part of every feature and keep blocking each other. Conway's law suggests…", options: ["more meetings", "realigning teams around business capabilities", "a new framework", "microservices for everything"], answer: 1, why: "Structure the teams like the system you want; the architecture follows." },
+          { q: "Three teams each own part of every feature and keep blocking each other. Conway's law suggests…", options: ["a coordination team between them", "realigning teams around business capabilities", "a new framework", "microservices for everything"], answer: 1, why: "Structure the teams like the system you want; the architecture follows." },
           { q: "The safest way to replace a big legacy system is usually…", options: ["a full rewrite then switch over", "strangler fig: replace slice by slice", "freeze features for a year", "outsource it"], answer: 1, why: "Incremental replacement delivers value early and keeps rollback possible." },
         ],
         task: "20 min: draw your team boundaries next to your service boundaries. Where do they disagree? That's where delivery hurts.",
@@ -2286,7 +2286,7 @@ const TRACKS = [
         ],
         senior: "Run an EventStorming workshop with domain experts before splitting a system. The boundaries that fall out of it are usually better service boundaries than any technical split.",
         quiz: [
-          { q: "An anti-corruption layer is for…", options: ["encrypting data", "translating an external or legacy model so it doesn't leak into your domain", "virus scanning", "rate limiting"], answer: 1, why: "It keeps your model clean while still integrating with systems you don't control." },
+          { q: "An anti-corruption layer is for…", options: ["encrypting data", "translating an external or legacy model so it doesn't leak into your domain", "a cache in front of the legacy database", "rate limiting"], answer: 1, why: "It keeps your model clean while still integrating with systems you don't control." },
         ],
         task: "15 min: list three words your team uses that mean different things in different parts of the system. Each is a hint at a bounded context.",
         ai: "Ask an agent to extract the domain vocabulary from your codebase and flag synonyms (User, Account, Member). Naming inconsistencies point to boundary problems.",
@@ -2431,7 +2431,7 @@ const TRACKS = [
         ],
         senior: "Polyglot matters at the senior level for judgment (choosing the right tool), not for writing all of them daily. Know the strengths and costs of each well enough to argue for or against them.",
         quiz: [
-          { q: "A good second language for someone who only knows Python is…", options: ["Ruby", "something typed or systems-level, like TypeScript, Rust or Java", "another dynamic scripting language", "none"], answer: 1, why: "A different paradigm teaches more than a similar syntax." },
+          { q: "A good second language for someone who only knows Python is…", options: ["Ruby", "something typed or systems-level, like TypeScript, Rust or Java", "another dynamic scripting language", "the newest framework in the same language"], answer: 1, why: "A different paradigm teaches more than a similar syntax." },
         ],
         task: "15 min: do one Exercism exercise in your main language, then read the top-rated community solution and note one idiom you didn't know.",
         ai: "Ask an AI to rewrite your solution idiomatically, then explain each change. It's a fast way to learn a language's style.",
@@ -2579,7 +2579,7 @@ const TRACKS = [
         ],
         senior: "Go is strongest for services, CLIs and platform tooling. Weaker spots: verbose error handling and less expressive types than Rust or TypeScript. Choose it for teams that value simplicity and operability.",
         quiz: [
-          { q: "In Go, how do you cancel downstream work when a request is aborted?", options: ["kill the goroutine", "pass a context.Context and check ctx.Done()", "panic", "global flags"], answer: 1, why: "Contexts propagate cancellation and deadlines through the call tree." },
+          { q: "In Go, how do you cancel downstream work when a request is aborted?", options: ["kill the goroutine", "pass a context.Context and check ctx.Done()", "close all channels", "a shared atomic boolean"], answer: 1, why: "Contexts propagate cancellation and deadlines through the call tree." },
         ],
         task: "20 min: do the first sections of A Tour of Go, then write a tiny HTTP server with a handler that respects `r.Context()`.",
         ai: "Go's simplicity makes AI-generated Go easy to review. Run `go vet` and the race detector on everything it writes.",
@@ -2654,7 +2654,7 @@ const TRACKS = [
         ],
         senior: "Pick the model per workload: I/O-bound services love lightweight threads or async; CPU-bound work needs real parallelism; long-lived stateful systems benefit from actors. Mixing models in one service is where the nastiest bugs live.",
         quiz: [
-          { q: "In Node.js, a request handler parses a 200MB JSON file synchronously. Effect?", options: ["only that request is slow", "every request on that process waits", "it runs in parallel automatically", "nothing"], answer: 1, why: "The single event loop is blocked; use streaming parsers or worker threads." },
+          { q: "In Node.js, a request handler parses a 200MB JSON file synchronously. Effect?", options: ["only that request is slow", "every request on that process waits", "it runs in parallel automatically", "Node offloads it to the libuv thread pool"], answer: 1, why: "The single event loop is blocked; use streaming parsers or worker threads." },
         ],
         task: "15 min: find one CPU-heavy or blocking call in an async service you own, and move it to a worker, a process pool or a streaming API.",
         ai: "Models mix sync and async APIs freely (for example blocking `requests` inside async Python). Lint for it, since review misses it easily.",
@@ -2874,7 +2874,7 @@ const TRACKS = [
         ],
         senior: "Track review latency and PR size as team metrics. Large, slow-to-review PRs are the most common hidden drag on delivery.",
         quiz: [
-          { q: "Reviewers keep commenting on formatting. Best fix?", options: ["a style guide document", "an automatic formatter and linter in CI", "stricter reviewers", "ignore it"], answer: 1, why: "Machines enforce style consistently, freeing humans for what matters." },
+          { q: "Reviewers keep commenting on formatting. Best fix?", options: ["a style guide document", "an automatic formatter and linter in CI", "stricter reviewers", "require two approvals per PR"], answer: 1, why: "Machines enforce style consistently, freeing humans for what matters." },
         ],
         task: "Next review you do: label every comment as nit, suggestion or blocking, and see how the author responds.",
         ai: "Let AI do a first pass and summarize the PR, then spend your attention on design and risk, the things it's worst at.",
@@ -3010,7 +3010,7 @@ const TRACKS = [
         ],
         senior: "At senior levels, the system design and behavioral rounds decide your level, and level decides pay. Prepare them as seriously as coding.",
         quiz: [
-          { q: "The best source of truth for what a company's loop includes is…", options: ["random forum posts", "asking the recruiter directly", "guessing from the job ad", "the company logo"], answer: 1, why: "Recruiters want you to succeed and will usually share rounds, format and AI policy." },
+          { q: "The best source of truth for what a company's loop includes is…", options: ["random forum posts", "asking the recruiter directly", "guessing from the job ad", "the company's engineering blog"], answer: 1, why: "Recruiters want you to succeed and will usually share rounds, format and AI policy." },
         ],
         task: "10 min: write the questions you'll ask a recruiter about the loop, and a 4-week prep plan with hours per area.",
         ai: "Practice with AI mock interviews (see the interview page), but also practice without AI: many rounds still forbid it.",
@@ -3034,7 +3034,7 @@ const TRACKS = [
         ],
         senior: "For senior roles, show scope: team or org-level outcomes, systems you designed, people you grew, and decisions you drove.",
         quiz: [
-          { q: "Which bullet is strongest?", options: ["Responsible for the backend", "Worked with React and Node", "Reduced API error rate from 2% to 0.1% by adding retries with idempotency keys", "Team player"], answer: 2, why: "It shows what you did, how, and the measurable result." },
+          { q: "Which bullet is strongest?", options: ["Responsible for the backend", "Worked with React and Node", "Reduced API error rate from 2% to 0.1% by adding retries with idempotency keys", "Led the migration to microservices"], answer: 2, why: "It shows what you did, how, and the measurable result." },
         ],
         task: "20 min: rewrite your three most recent resume bullets in the format 'action + how + measurable result'.",
         ai: "Use AI to tighten wording and match keywords, but never let it invent numbers or skills. Interviewers will ask about every line.",
@@ -3107,7 +3107,7 @@ const TRACKS = [
         ],
         senior: "Frontend system design often appears for fullstack seniors: component architecture, data fetching and caching, performance budgets, and accessibility as requirements.",
         quiz: [
-          { q: "A list uses array index as key. A user inserts an item at the top. Risk?", options: ["none", "component state and inputs attach to the wrong rows", "a syntax error", "slower CSS"], answer: 1, why: "Indices shift, so React matches old state to new items incorrectly." },
+          { q: "A list uses array index as key. A user inserts an item at the top. Risk?", options: ["it throws, because keys must be unique strings", "component state and inputs attach to the wrong rows", "a syntax error", "React re-renders the whole list on every keystroke"], answer: 1, why: "Indices shift, so React matches old state to new items incorrectly." },
         ],
         task: "45 min: build an accessible autocomplete in React with debounce, request cancellation, keyboard navigation and loading and error states.",
         ai: "AI writes React components fast. Interviewers now probe whether you can spot its common misses: effect races, missing cleanup, inaccessible markup.",
@@ -3131,7 +3131,7 @@ const TRACKS = [
         ],
         senior: "Tie it to real work: which steps you've optimized, what you measured (TTFB, LCP), and where outages have happened (DNS, TLS expiry, cache stampedes).",
         quiz: [
-          { q: "Which step can be skipped entirely on a repeat visit thanks to caching?", options: ["parsing the URL", "DNS lookup, connection setup and even the request itself", "rendering", "none"], answer: 1, why: "DNS, connections and HTTP responses can all be cached; a service worker can answer without the network." },
+          { q: "Which step can be skipped entirely on a repeat visit thanks to caching?", options: ["parsing the URL", "DNS lookup, connection setup and even the request itself", "rendering", "TLS certificate validation"], answer: 1, why: "DNS, connections and HTTP responses can all be cached; a service worker can answer without the network." },
         ],
         task: "10 min: answer the question out loud in 3 minutes, recording yourself. Then do a 'deep' version of one layer.",
         ai: "Ask an AI to interrupt you at random layers with follow-up questions. That's how real interviewers do it.",
@@ -3179,7 +3179,7 @@ const TRACKS = [
         ],
         senior: "Show seniority through restraint: a smaller, finished, well-reasoned solution beats a sprawling one with gaps.",
         quiz: [
-          { q: "The most valuable addition to a take-home README is usually…", options: ["a long list of technologies", "decisions, trade-offs and what you'd do next", "screenshots of your IDE", "a license"], answer: 1, why: "Reviewers grade judgment; the README is where they see it." },
+          { q: "The most valuable addition to a take-home README is usually…", options: ["a long list of technologies", "decisions, trade-offs and what you'd do next", "screenshots of your IDE", "a full CI/CD pipeline"], answer: 1, why: "Reviewers grade judgment; the README is where they see it." },
         ],
         task: "15 min: write a README template for take-homes with the sections above, ready to reuse.",
         ai: "If AI is allowed, say how you used it in the README. If it isn't, don't. Either way, you must be able to explain every line live.",
@@ -3227,7 +3227,7 @@ const TRACKS = [
         ],
         senior: "Calibrate story scope to the level: senior stories span a team and quarters; staff stories span teams and the business.",
         quiz: [
-          { q: "In a STAR answer, which part should take the most time?", options: ["Situation", "Task", "Action", "the intro"], answer: 2, why: "Action shows what you did and how you think; keep the setup short." },
+          { q: "In a STAR answer, which part should take the most time?", options: ["Situation", "Task", "Action", "Result"], answer: 2, why: "Action shows what you did and how you think; keep the setup short." },
         ],
         task: "30 min: fill in three stories in the story bank on the interview page, then say one out loud in under 3 minutes.",
         ai: "Paste a story into the behavioral mock prompt and ask for probing follow-ups. Weak spots show up in the second 'why'.",
@@ -3273,7 +3273,7 @@ const TRACKS = [
         ],
         senior: "Ask about leveling criteria during the process and make sure your senior signals reached the interviewers. Down-levelling usually happens in system design and behavioral rounds.",
         quiz: [
-          { q: "What usually has the biggest long-term effect on compensation?", options: ["sign-on bonus", "the level you're hired at", "relocation package", "laptop choice"], answer: 1, why: "Level sets the band for salary, equity and future raises." },
+          { q: "What usually has the biggest long-term effect on compensation?", options: ["sign-on bonus", "the level you're hired at", "relocation package", "base salary negotiation"], answer: 1, why: "Level sets the band for salary, equity and future raises." },
         ],
         task: "15 min: look up the range for your target level at three companies and write your walk-away number.",
         ai: "Practice the negotiation conversation with an AI playing the recruiter, including pushback.",

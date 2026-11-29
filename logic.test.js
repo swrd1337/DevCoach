@@ -57,12 +57,30 @@ test("validProgress accepts what the app writes and rejects junk", () => {
   assert.strictEqual(L.validProgress({ done: {}, cards: {}, fc: { "js-closure": { box: 1, due: 5 } }, stories: { conflict: "S: ..." } }), true);
   assert.strictEqual(L.validProgress({ done: {}, cards: {}, stories: { conflict: 42 } }), false);
   assert.strictEqual(L.validProgress({ done: {}, cards: {}, fc: { x: { box: 1 } } }), false);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, code: { a: "x" }, ex: { a: true }, placed: { design: "mid" } }), true);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, placed: { design: "boss" } }), false);
 });
 
 test("shuffle keeps every element", () => {
   const a = [1, 2, 3, 4, 5];
   assert.deepStrictEqual(L.shuffle(a).sort(), a);
   assert.deepStrictEqual(a, [1, 2, 3, 4, 5]);
+});
+
+test("seededOrder is a stable permutation that spreads positions", () => {
+  const a = L.seededOrder(4, "s1:q");
+  assert.deepStrictEqual([...a].sort(), [0, 1, 2, 3]);
+  assert.deepStrictEqual(L.seededOrder(4, "s1:q"), a);
+  const where = [0, 0, 0, 0];
+  for (let i = 0; i < 400; i++) where[L.seededOrder(4, "seed" + i).indexOf(1)]++;
+  for (const c of where) assert.ok(c > 60 && c < 140, "skewed: " + where);
+});
+
+test("todayCounts resets on a new day", () => {
+  assert.deepStrictEqual(L.todayCounts(null, "2026-11-29"), { day: "2026-11-29", bites: 0, cards: 0 });
+  const d = { day: "2026-11-29", bites: 1, cards: 3 };
+  assert.strictEqual(L.todayCounts(d, "2026-11-29"), d);
+  assert.strictEqual(L.todayCounts(d, "2026-11-30").cards, 0);
 });
 
 test("projects: one per track and level, well formed", () => {
@@ -89,6 +107,29 @@ test("interview data is well formed", () => {
   assert.ok(FLASHCARDS.length >= 50);
   for (const s of STORY_PROMPTS) assert.ok(s.id && s.title && s.hint);
   for (const m of MOCKS) assert.ok(m.id && m.title && m.prompt.length > 100);
+});
+
+test("every exercise solution passes its tests, every starter fails", async () => {
+  const { EXERCISES } = require("./exercises.js");
+  const ids = new Set();
+  for (const x of EXERCISES) {
+    assert.ok(!ids.has(x.id)); ids.add(x.id);
+    const good = await L.runExercise(x.solution, x.fn, x.tests);
+    assert.ok(good.results && good.results.every((r) => r.ok), `${x.id}: ${JSON.stringify(good)}`);
+    const bad = await L.runExercise(x.starter, x.fn, x.tests);
+    assert.ok(!bad.results || bad.results.some((r) => !r.ok), `${x.id} starter passes`);
+  }
+});
+
+test("runExercise reports syntax errors and missing functions", async () => {
+  assert.ok((await L.runExercise("function (", "f", [])).error);
+  assert.match((await L.runExercise("const g = 1", "f", [])).error, /define f/);
+});
+
+test("placementLevel starts at the first level below 75%", () => {
+  assert.strictEqual(L.placementLevel({ noob: { right: 2, total: 2 }, mid: { right: 1, total: 2 } }), "mid");
+  assert.strictEqual(L.placementLevel({ noob: { right: 0, total: 2 } }), "noob");
+  assert.strictEqual(L.placementLevel({ noob: { right: 2, total: 2 }, mid: { right: 2, total: 2 }, senior: { right: 2, total: 2 }, guru: { right: 2, total: 2 } }), "guru");
 });
 
 test("content is well formed", () => {

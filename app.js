@@ -1,10 +1,10 @@
-/* global Logic, TRACKS, PROJECTS, FLASHCARDS, STORY_PROMPTS, MOCKS */
-const { schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle } = Logic;
+/* global Logic, TRACKS, PROJECTS, FLASHCARDS, STORY_PROMPTS, MOCKS, EXERCISES, exById, exerciseList, exercise, runCurrentExercise, placement, answerPlacement, interview, flashcards, stories, copyText, answerInterview, startQuestionTimer, stopIvTimer, FC_CATS */
+const { schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle, seededOrder, todayCounts } = Logic;
 const KEY = "devcoach:v1";
 const $ = (id) => document.getElementById(id);
 
 const IV_COUNTS = ["5", "10", "15", "20", "30", "all"], IV_TIMES = ["30", "45", "60", "90", "off"];
-const DEFAULTS = { done: {}, cards: {}, ms: {}, fc: {}, stories: {}, streak: null, last: null, level: "all", ivCount: "10", ivTime: "45", fcCat: "all" };
+const DEFAULTS = { done: {}, cards: {}, ms: {}, fc: {}, stories: {}, code: {}, ex: {}, placed: {}, daily: null, streak: null, last: null, level: "all", ivCount: "10", ivTime: "45", fcCat: "all" };
 let state = { ...DEFAULTS };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* corrupt or blocked storage: start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked: progress lives for this tab only */ } };
@@ -57,13 +57,21 @@ function home() {
   const doneCount = lessons.filter((l) => state.done[l.id]).length;
   const projDone = projects.filter((p) => msDone(p) === p.milestones.length).length;
   $("lesson-meta").textContent = "";
-  return `<p class="empty-title">pick one bite_</p>
-    <p class="dimtext">Five-minute bites, one idea at a time. Misses come back for review in 1, 3, 7 and 21 days.</p>
-    <div class="row" style="margin-top:22px">
-      ${last && !state.done[last.id] ? `<a class="btn primary big" href="#/b/${last.id}">continue: ${esc(last.title)}</a>` : ""}
-      <button class="btn big${last && !state.done[last.id] ? "" : " primary"}" data-act="random" type="button">random bite <kbd>r</kbd></button>
-      ${n ? `<a class="btn big" href="#/review">review ${n} due</a>` : ""}
-      <a class="btn big" href="#/interview">interview drill</a>
+  const d = todayCounts(state.daily, localDay(Date.now()));
+  const biteLink = last && !state.done[last.id] ? `#/b/${last.id}` : null;
+  // One next action at a time: the first unfinished step gets the primary button.
+  const steps = [
+    { done: n === 0, text: n ? `clear ${n} due review${n > 1 ? "s" : ""}` : "no reviews due", href: "#/review", cta: "review" },
+    { done: d.cards >= 5, text: `5 flashcards · ${Math.min(d.cards, 5)}/5`, href: "#/flashcards", cta: "flashcards" },
+    { done: d.bites >= 1, text: `one bite · ${Math.min(d.bites, 1)}/1`, href: biteLink, cta: biteLink ? `continue: ${esc(last.title)}` : "random bite" },
+  ];
+  const next = steps.find((x) => !x.done);
+  return `<p class="empty-title">${next ? "today_" : "done for today_"}</p>
+    <p class="dimtext">${next ? "Three small steps. Do the first one; that's enough to keep the streak." : "Everything on today's list is done. Anything more is a bonus."}</p>
+    <ul class="checks reading today">${steps.map((x) => `<li><span class="tick${x.done ? " on" : ""}" aria-hidden="true"></span><span${x.done ? ' class="dimtext"' : ""}>${x.text}</span><span class="done-tag">${x.done ? "done" : "to do"}</span></li>`).join("")}</ul>
+    <div class="row" style="margin-top:18px">
+      ${next ? (next.href ? `<a class="btn primary big" href="${next.href}">${next.cta}</a>` : `<button class="btn primary big" data-act="random" type="button">random bite <kbd>r</kbd></button>`) : `<button class="btn primary big" data-act="random" type="button">bonus bite <kbd>r</kbd></button>`}
+      <a class="btn big" href="#/interview">interview prep</a>
     </div>
     ${levelPicker()}
     <div class="stats">
@@ -85,7 +93,8 @@ function home() {
       <button class="btn" data-act="export" type="button">export progress</button>
       <label class="btn filebtn">import progress<input class="vh" id="import" type="file" accept="application/json,.json"></label>
     </div>
-    ${ui.importMsg ? `<p class="${ui.importErr ? "err" : "why"}" role="status">${esc(ui.importMsg)}</p>` : ""}`;
+    ${ui.importMsg ? `<p class="${ui.importErr ? "err" : "why"}" role="status">${esc(ui.importMsg)}</p>` : ""}
+    ${syncSection()}`;
 }
 
 function materials(l) {
@@ -122,7 +131,8 @@ function trackPath(t) {
   const done = t.lessons.filter((l) => state.done[l.id]).length;
   $("lesson-meta").textContent = `checked ${month(t.checked)}`;
   return `<h1 class="headline">${esc(t.name)}</h1>
-    <p class="sub">the path: noob to guru · ${done}/${t.lessons.length} bites done</p>
+    <p class="sub">the path: noob to guru · ${done}/${t.lessons.length} bites done ·
+      ${state.placed[t.id] ? `placement says start at <strong>${state.placed[t.id]}</strong> · <a class="btn" href="#/place/${t.id}">retake</a>` : `<a class="btn" href="#/place/${t.id}">placement quiz: find your level</a>`}</p>
     ${Object.entries(t.path).map(([lvl, p]) => `
       <span class="label${lvl === state.level ? " lav" : ""}">${lvl} · ${LEVELS[lvl]}</span>
       <p class="reading">${fmt(p.goal)}</p>
@@ -165,7 +175,7 @@ function project(p) {
 }
 
 function lesson(l) {
-  if (ui.id !== l.id) ui = { id: l.id, shown: 1, answers: {}, animated: 0 };
+  if (ui.id !== l.id) ui = { id: l.id, shown: 1, answers: {}, animated: 0, seed: Math.random() };
   state.last = l.id; save();
   const total = l.chunks.length;
   const stale = isStale(l.track.checked, Date.now());
@@ -178,7 +188,7 @@ function lesson(l) {
     <span class="label lav">tl;dr</span><p class="tldr">${fmt(l.tldr)}</p>
     ${materials(l)}
     <span class="label">the bite</span>
-    <div class="progress" aria-label="${ui.shown} of ${total} shown">${l.chunks.map((_, i) => `<i class="${i < ui.shown ? "on" : ""}"></i>`).join("")}</div>
+    <div class="progress" role="progressbar" aria-label="ideas shown" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ui.shown}">${l.chunks.map((_, i) => `<i class="${i < ui.shown ? "on" : ""}"></i>`).join("")}</div>
     <ol class="chunks reading">${chunks}</ol>`;
   if (ui.shown < total) {
     return html + `<div class="row"><button class="btn primary big" id="next" data-act="next" type="button">next ${ui.shown}/${total} <kbd>space</kbd></button>
@@ -190,7 +200,7 @@ function lesson(l) {
   html += `<div class="${anim}">
     <span class="label">senior lens</span><p class="reading">${fmt(l.senior)}</p>
     <span class="label lav">check yourself</span>
-    ${l.quiz.map((q, qi) => quizBlock(q, ui.answers[qi], qi)).join("")}
+    ${l.quiz.map((q, qi) => quizBlock(q, ui.answers[qi], qi, ui.seed)).join("")}
     <span class="label">try it</span><p class="reading">${fmt(l.task)}</p>
     ${capstone ? `<p class="dimtext" style="font-size:13px;margin-top:8px">Bigger build at this level: <a class="btn" href="#/p/${capstone.id}">${esc(capstone.title)}</a></p>` : ""}
     <span class="label">ai-era twist</span><p class="reading">${fmt(l.ai)}</p>
@@ -206,11 +216,13 @@ function lesson(l) {
 }
 
 // picked: undefined = unanswered, -1 = ran out of time, otherwise the chosen option.
-function quizBlock(q, picked, key) {
+// Options are shown in a seeded shuffle so the right answer isn't always in the same place.
+// data-i keeps the original index; ids and number keys use the displayed position.
+function quizBlock(q, picked, key, seed) {
   const answered = picked != null;
-  const opts = q.options.map((o, i) => {
+  const opts = seededOrder(q.options.length, `${seed}:${q.q}`).map((i, pos) => {
     const cls = answered && i === q.answer ? "right" : answered && i === picked ? "wrong" : "";
-    return `<button class="opt ${cls}" id="o-${key}-${i}" data-act="answer" data-q="${key}" data-i="${i}" type="button"${answered ? " disabled" : ""}><kbd>${i + 1}</kbd> ${fmt(o)}</button>`;
+    return `<button class="opt ${cls}" id="o-${key}-${pos}" data-act="answer" data-q="${key}" data-i="${i}" type="button"${answered ? " disabled" : ""}><kbd>${pos + 1}</kbd> ${fmt(q.options[i])}</button>`;
   }).join("");
   const verdict = picked === q.answer ? "right." : picked === -1 ? "time's up; this one comes back in review tomorrow." : "not quite; this one comes back in review tomorrow.";
   const why = answered ? `<p class="why" role="status"><b>${verdict}</b> ${fmt(q.why)}</p>` : "";
@@ -218,7 +230,7 @@ function quizBlock(q, picked, key) {
 }
 
 function review() {
-  if (ui.mode !== "review") ui = { mode: "review", queue: due(), idx: 0, picked: null };
+  if (ui.mode !== "review") ui = { mode: "review", queue: due(), idx: 0, picked: null, seed: Math.random() };
   $("lesson-meta").textContent = `${Math.max(ui.queue.length - ui.idx, 0)} left`;
   if (ui.idx >= ui.queue.length) {
     const next = Object.values(state.cards).map((c) => c.due).sort((a, b) => a - b)[0];
@@ -228,137 +240,8 @@ function review() {
   }
   const { lesson: l, q } = questionOf(ui.queue[ui.idx]);
   return `<p class="sub">${esc(l.track.name)} · <a class="btn" href="#/b/${l.id}">${esc(l.title)}</a></p>
-    ${quizBlock(q, ui.picked, "r")}
+    ${quizBlock(q, ui.picked, "r", ui.seed)}
     ${ui.picked != null ? `<div class="row"><button class="btn primary big" id="rnext" data-act="rnext" type="button">next <kbd>space</kbd></button></div>` : ""}`;
-}
-
-/* ---------- interview prep ---------- */
-let ivTimer = null;
-const stopIvTimer = () => { clearInterval(ivTimer); ivTimer = null; };
-const ivSeconds = () => (state.ivTime === "off" ? 0 : Number(state.ivTime));
-const FC_CATS = ["all", ...new Set(FLASHCARDS.map((c) => c.cat))];
-const fcDue = () => FLASHCARDS.filter((c) => state.fc[c.id] && state.fc[c.id].due <= Date.now()).length;
-const fcLearned = () => FLASHCARDS.filter((c) => state.fc[c.id] && state.fc[c.id].box >= 4).length;
-const storiesFilled = () => STORY_PROMPTS.filter((p) => (state.stories[p.id] || "").trim()).length;
-
-function interview() {
-  if (ui.mode !== "interview") ui = { mode: "interview", started: false };
-  if (!ui.started) {
-    $("lesson-meta").textContent = "";
-    const iv = TRACKS.find((t) => t.id === "interview");
-    return `<h1 class="headline">interview prep</h1>
-      <p class="sub">For fullstack loops: drills, flashcards, your story bank, and AI mock interviews. Bites are in the <a class="btn" href="#/t/${iv.id}">${esc(iv.name)}</a> track.</p>
-      <span class="label lav">timed drill</span>
-      <p class="reading">Random multiple-choice questions from every bite. Misses go into your review queue.</p>
-      ${levelPicker("level")}
-      ${picker("ivcount", "questions", IV_COUNTS, state.ivCount)}
-      ${picker("ivtime", "time each", IV_TIMES, state.ivTime, "s")}
-      <div class="row" style="margin-top:18px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">start drill <kbd>space</kbd></button></div>
-      <span class="label lav">flashcards</span>
-      <p class="reading">${FLASHCARDS.length} open questions with model answers: answer out loud, reveal, grade yourself. Spaced like reviews.</p>
-      <p class="dimtext" style="font-size:13px">${fcDue()} due · ${fcLearned()} learned · ${FLASHCARDS.length - Object.keys(state.fc).length} new</p>
-      <div class="row" style="margin-top:12px"><a class="btn big" href="#/flashcards">open flashcards</a></div>
-      <span class="label lav">story bank</span>
-      <p class="reading">Prepare STAR stories once, reuse them in every behavioral round. Saved only in this browser.</p>
-      <p class="dimtext" style="font-size:13px">${storiesFilled()}/${STORY_PROMPTS.length} written</p>
-      <div class="row" style="margin-top:12px"><a class="btn big" href="#/stories">open story bank</a></div>
-      <span class="label lav">mock interviews with ai</span>
-      <p class="reading">Copy a prompt into your AI assistant for a realistic mock round with scored feedback.</p>
-      <ul class="sources">${MOCKS.map((m) => `<li><button class="btn" data-act="mock" data-id="${m.id}" type="button">${ui.copied === m.id ? "copied" : "copy"}</button> <span style="margin-left:8px">${esc(m.title)}</span></li>`).join("")}</ul>
-      ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" class="plain">${esc(ui.promptText)}</textarea>` : ""}`;
-  }
-  $("lesson-meta").textContent = `${Math.min(ui.idx + 1, ui.qs.length)}/${ui.qs.length} · ${ui.score} right`;
-  if (ui.idx >= ui.qs.length) {
-    const missed = ui.missed.map(questionOf);
-    return `<p class="empty-title">${ui.score}/${ui.qs.length}_</p>
-      <p class="dimtext">${ui.score === ui.qs.length ? "Clean sweep." : "The ones you missed are in your review queue for tomorrow."}</p>
-      ${missed.length ? `<span class="label">brush up on</span><ul class="sources">${missed.map(({ lesson: l }) => `<li><a href="#/b/${l.id}">${esc(l.title)}</a><span class="done-tag">${l.level}</span></li>`).join("")}</ul>` : ""}
-      <div class="row" style="margin-top:22px"><button class="btn primary big" id="ivstart" data-act="ivstart" type="button">again <kbd>space</kbd></button>
-        <button class="btn big" data-act="ivhub" type="button">change settings</button></div>`;
-  }
-  const { lesson: l, q } = questionOf(ui.qs[ui.idx]);
-  const timed = ivSeconds() > 0;
-  return `<p class="sub">${esc(l.track.name)} · ${l.level}</p>
-    ${timed ? `<div class="ivbar" aria-hidden="true"><i id="ivbar" style="width:${ui.picked == null ? 100 : 0}%"></i></div>
-    <p class="dimtext" id="ivtime" style="font-size:12px;margin-bottom:12px">${ui.picked == null ? `${ivSeconds()}s` : ""}</p>` : ""}
-    ${quizBlock(q, ui.picked, "iv")}
-    ${ui.picked != null ? `<div class="row"><button class="btn primary big" id="ivnext" data-act="ivnext" type="button">next <kbd>space</kbd></button></div>` : ""}`;
-}
-
-function startQuestionTimer() {
-  stopIvTimer();
-  const secs = ivSeconds();
-  if (!secs) return;
-  const end = Date.now() + secs * 1000;
-  ivTimer = setInterval(() => {
-    const left = Math.max(0, end - Date.now());
-    const bar = $("ivbar"), time = $("ivtime");
-    if (!bar) return stopIvTimer(); // navigated away
-    bar.style.width = `${(100 * left) / (secs * 1000)}%`;
-    time.textContent = `${Math.ceil(left / 1000)}s`;
-    if (!left) { stopIvTimer(); answerInterview(-1); }
-  }, 250);
-}
-
-function answerInterview(i) {
-  if (ui.picked != null) return;
-  stopIvTimer();
-  ui.picked = i;
-  const qid = ui.qs[ui.idx];
-  if (i === questionOf(qid).q.answer) ui.score++;
-  else { ui.missed.push(qid); state.cards[qid] = schedule(null, false, Date.now()); }
-  touch(); route();
-}
-
-// Flashcards: due first, then new, then the rest; session length follows the drill's question count.
-function flashcards() {
-  if (ui.mode !== "flashcards") {
-    const now = Date.now();
-    const pool = FLASHCARDS.filter((c) => state.fcCat === "all" || c.cat === state.fcCat);
-    const dueCards = shuffle(pool.filter((c) => state.fc[c.id] && state.fc[c.id].due <= now));
-    const fresh = shuffle(pool.filter((c) => !state.fc[c.id]));
-    const rest = shuffle(pool.filter((c) => state.fc[c.id] && state.fc[c.id].due > now));
-    const n = state.ivCount === "all" ? pool.length : Number(state.ivCount);
-    ui = { mode: "flashcards", queue: [...dueCards, ...fresh, ...rest].slice(0, n).map((c) => c.id), idx: 0, shown: false, right: 0 };
-  }
-  $("lesson-meta").textContent = `${Math.min(ui.idx + 1, ui.queue.length)}/${ui.queue.length} · ${fcDue()} due`;
-  const settings = `${picker("fccat", "category", FC_CATS, state.fcCat)}${picker("ivcount", "cards", IV_COUNTS, state.ivCount)}`;
-  if (ui.idx >= ui.queue.length) {
-    return `<p class="empty-title">${ui.queue.length ? `${ui.right}/${ui.queue.length}_` : "no cards_"}</p>
-      <p class="dimtext">${ui.queue.length ? "Cards you marked 'again' come back tomorrow; the rest space out over weeks." : "Nothing in this category."}</p>
-      ${settings}
-      <div class="row" style="margin-top:22px"><button class="btn primary big" id="fcrestart" data-act="fcrestart" type="button">new session <kbd>space</kbd></button>
-        <a class="btn big" href="#/interview">interview prep</a></div>`;
-  }
-  const c = FLASHCARDS.find((x) => x.id === ui.queue[ui.idx]);
-  const st = state.fc[c.id];
-  return `<h1 class="headline">flashcards</h1>
-    ${settings}
-    <p class="sub" style="margin-top:22px">${esc(c.cat)}${st ? ` · box ${st.box}` : " · new"}</p>
-    <p class="tldr">${fmt(c.q)}</p>
-    ${ui.shown ? `<span class="label">key points</span>
-      <ol class="chunks reading">${c.a.map((x, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${fmt(x)}</span></li>`).join("")}</ol>
-      <div class="row"><button class="btn big" id="fcagain" data-act="fcgrade" data-ok="0" type="button">again <kbd>1</kbd></button>
-        <button class="btn primary big" id="fcgot" data-act="fcgrade" data-ok="1" type="button">got it <kbd>2</kbd></button></div>`
-    : `<p class="dimtext" style="margin:14px 0">Answer out loud first, like in the interview.</p>
-      <div class="row"><button class="btn primary big" id="fcshow" data-act="fcshow" type="button">show answer <kbd>space</kbd></button></div>`}`;
-}
-
-function stories() {
-  $("lesson-meta").textContent = `${storiesFilled()}/${STORY_PROMPTS.length} written`;
-  return `<h1 class="headline">story bank</h1>
-    <p class="sub">Situation, Task, Action (most of it, and what <strong>you</strong> did), Result with numbers. Saved only in this browser and in your progress export.</p>
-    ${STORY_PROMPTS.map((p) => `<label class="story"><span class="label">${esc(p.title)}</span>
-      <span class="dimtext" style="display:block;font-size:13px;margin-bottom:8px">${esc(p.hint)}</span>
-      <textarea class="plain" rows="6" maxlength="10000" data-story="${p.id}" placeholder="S: …&#10;T: …&#10;A: …&#10;R: …">${esc(state.stories[p.id] || "")}</textarea></label>`).join("")}
-    <div class="row" style="margin-top:26px"><button class="btn" data-act="storyprompt" type="button">${ui.copied === "stories" ? "copied" : "copy feedback prompt with my stories"}</button>
-      <a class="btn" href="#/interview">interview prep</a></div>
-    ${ui.promptText ? `<p class="why">Clipboard isn't available here; copy it from below.</p><textarea readonly rows="8" class="plain">${esc(ui.promptText)}</textarea>` : ""}`;
-}
-
-async function copyText(text, key) {
-  try { await navigator.clipboard.writeText(text); ui.copied = key; ui.promptText = null; } catch { ui.promptText = text; }
-  route();
 }
 
 /* ---------- search ---------- */
@@ -389,6 +272,10 @@ function route() {
   const id = h.startsWith("#/b/") ? h.slice(4) : null;
   const pid = h.startsWith("#/p/") ? h.slice(4) : null;
   const track = h.startsWith("#/t/") ? TRACKS.find((t) => t.id === h.slice(4)) : null;
+  const exId = h.startsWith("#/code/") ? h.slice(7) : null;
+  const placeTrack = h.startsWith("#/place/") ? TRACKS.find((t) => t.id === h.slice(8)) : null;
+  if (!exId && ui.ex) ui = {};
+  if (!placeTrack && ui.place) ui = {};
   if (h !== "#/review" && ui.mode === "review") ui = {};
   if (h !== "#/interview" && ui.mode === "interview") { stopIvTimer(); ui = {}; }
   if (h !== "#/flashcards" && ui.mode === "flashcards") ui = {};
@@ -400,12 +287,15 @@ function route() {
     : h === "#/interview" ? interview()
     : h === "#/flashcards" ? flashcards()
     : h === "#/stories" ? stories()
+    : h === "#/code" ? exerciseList()
+    : exById[exId] ? exercise(exById[exId])
+    : placeTrack ? placement(placeTrack)
     : h === "#/search" ? searchView()
     : byId[id] ? lesson(byId[id])
     : projectById[pid] ? project(projectById[pid])
     : track ? trackPath(track)
     : home();
-  renderChrome(byId[id] ? id : projectById[pid] ? pid : null, track ? track.id : null);
+  renderChrome(byId[id] ? id : projectById[pid] ? pid : null, track ? track.id : placeTrack ? placeTrack.id : null);
   const f = focused && $(focused);
   if (f && !f.disabled) f.focus();
   if (h === "#/search") $("q").focus();
@@ -441,6 +331,7 @@ const actions = {
   answer(el) {
     const i = Number(el.dataset.i);
     if (ui.mode === "interview") return answerInterview(i);
+    if (ui.place) return answerPlacement(i);
     if (ui.mode === "review") {
       if (ui.picked != null) return;
       ui.picked = i;
@@ -459,13 +350,27 @@ const actions = {
   ivstart() {
     const pool = lessons.filter((l) => state.level === "all" || l.level === state.level)
       .flatMap((l) => l.quiz.map((_, i) => `${l.id}:${i}`));
-    ui = { mode: "interview", started: true, qs: shuffle(pool).slice(0, state.ivCount === "all" ? pool.length : Number(state.ivCount)), idx: 0, score: 0, missed: [], picked: null };
+    ui = { mode: "interview", started: true, qs: shuffle(pool).slice(0, state.ivCount === "all" ? pool.length : Number(state.ivCount)), idx: 0, score: 0, missed: [], picked: null, seed: Math.random() };
     route(); startQuestionTimer();
   },
   ivnext() {
     ui.idx++; ui.picked = null; route();
     if (ui.idx < ui.qs.length) startQuestionTimer();
   },
+  run: () => runCurrentExercise(),
+  exreset() {
+    if (!confirm("Replace your code with the starter?")) return;
+    delete state.code[ui.ex]; save(); ui.result = null; route();
+  },
+  plnext() { ui.idx++; ui.picked = null; route(); },
+  synctoken() {
+    const token = $("gh-token").value.trim();
+    if (!/^[A-Za-z0-9_]{20,255}$/.test(token)) { ui.syncMsg = "That doesn't look like a GitHub token."; ui.syncErr = true; return route(); }
+    saveSync({ ...loadSync(), token }); ui.syncMsg = "Token saved in this browser."; ui.syncErr = false; route();
+  },
+  syncforget() { localStorage.removeItem(SYNC_KEY); ui.syncMsg = "Token forgotten. The gist itself still exists on GitHub."; ui.syncErr = false; route(); },
+  syncpush: () => syncPush(),
+  syncpull: () => syncPull(),
   ivhub() { ui = { mode: "interview", started: false }; route(); },
   mock(el) { const m = MOCKS.find((x) => x.id === el.dataset.id); copyText(m.prompt, m.id); },
   storyprompt() {
@@ -481,11 +386,14 @@ ${written.map((p) => `## ${p.title}\n${state.stories[p.id].trim()}`).join("\n\n"
     // A new card you already know starts at the 3-day box rather than tomorrow.
     state.fc[id] = schedule(state.fc[id] || (ok ? { box: 0 } : null), ok, Date.now()) || { box: 4, due: Date.now() + 180 * Logic.DAY };
     if (ok) ui.right++;
+    state.daily = todayCounts(state.daily, localDay(Date.now())); state.daily.cards++;
     ui.idx++; ui.shown = false; touch(); route();
   },
   fcrestart() { ui = {}; route(); },
   done() {
-    state.done[ui.id] = true; touch();
+    state.done[ui.id] = true;
+    state.daily = todayCounts(state.daily, localDay(Date.now())); state.daily.bites++;
+    touch();
     const next = byId[ui.id].track.lessons.find((x) => !state.done[x.id]);
     go(next ? `#/b/${next.id}` : "#/");
   },
@@ -503,21 +411,93 @@ ${written.map((p) => `## ${p.title}\n${state.stories[p.id].trim()}`).join("\n\n"
   },
 };
 
-async function importProgress(file) {
-  let data;
-  try { data = JSON.parse(await file.text()); } catch { data = null; }
-  if (!validProgress(data)) { ui.importMsg = "That file isn't a DevCoach progress export."; ui.importErr = true; return route(); }
-  if (!confirm("Replace the progress in this browser with the imported file?")) return;
-  // Only known keys are taken, so a crafted file can't add anything else to state.
+// Takes only known keys from untrusted progress data, so a crafted file or gist can't add anything else.
+function applyProgress(data, { keepStories = false } = {}) {
+  const stories = state.stories;
   state = { ...DEFAULTS, done: data.done, cards: data.cards, ms: data.ms || {}, fc: data.fc || {}, stories: data.stories || {},
+    code: data.code || {}, ex: data.ex || {}, placed: data.placed || {},
     ivCount: IV_COUNTS.includes(data.ivCount) ? data.ivCount : "10", ivTime: IV_TIMES.includes(data.ivTime) ? data.ivTime : "45",
     fcCat: FC_CATS.includes(data.fcCat) ? data.fcCat : "all",
     streak: data.streak && typeof data.streak.last === "string" && Number.isFinite(data.streak.count) ? data.streak : null,
     last: typeof data.last === "string" ? data.last : null,
     level: ["all", ...Object.keys(LEVELS)].includes(data.level) ? data.level : "all" };
+  if (keepStories) state.stories = stories;
   save();
+}
+
+async function importProgress(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!validProgress(data)) { ui.importMsg = "That file isn't a DevCoach progress export."; ui.importErr = true; return route(); }
+  if (!confirm("Replace the progress in this browser with the imported file?")) return;
+  applyProgress(data);
   ui = { importMsg: `Imported ${Object.keys(state.done).length} finished bites and ${Object.keys(state.cards).length} review questions.` };
   route();
+}
+
+/* ---------- optional sync through a secret GitHub gist ---------- */
+// The token lives only in this browser (never in exports or the gist). The story bank is never synced.
+const SYNC_KEY = "devcoach:sync", GIST_FILE = "devcoach-progress.json";
+const loadSync = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "{}"); } catch { return {}; } };
+const saveSync = (v) => localStorage.setItem(SYNC_KEY, JSON.stringify(v));
+
+async function gh(method, path, body) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${loadSync().token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    body: body && JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(res.status === 401 ? "GitHub rejected the token (401)." : res.status === 404 ? "Gist not found, or the token can't access it (404)." : `GitHub error ${res.status}.`);
+  return res.json();
+}
+
+async function syncPush() {
+  const sync = loadSync();
+  const content = JSON.stringify({ ...state, stories: {} }, null, 1);
+  try {
+    const files = { [GIST_FILE]: { content } };
+    const g = sync.gistId ? await gh("PATCH", `/gists/${encodeURIComponent(sync.gistId)}`, { files })
+      : await gh("POST", "/gists", { description: "DevCoach progress", public: false, files });
+    saveSync({ ...sync, gistId: g.id, last: new Date().toISOString() });
+    ui.syncMsg = "Pushed to your secret gist."; ui.syncErr = false;
+  } catch (e) { ui.syncMsg = e.message; ui.syncErr = true; }
+  route();
+}
+
+async function syncPull() {
+  const sync = loadSync();
+  if (!sync.gistId) { ui.syncMsg = "Nothing to pull yet: push from your other device first, then paste its gist id here."; ui.syncErr = true; return route(); }
+  try {
+    const g = await gh("GET", `/gists/${encodeURIComponent(sync.gistId)}`);
+    const file = g.files && g.files[GIST_FILE];
+    const data = file && !file.truncated ? JSON.parse(file.content) : null;
+    if (!validProgress(data)) throw new Error("The gist doesn't contain valid DevCoach progress.");
+    if (!confirm("Replace the progress in this browser with the gist? Your story bank stays as it is.")) return;
+    applyProgress(data, { keepStories: true });
+    saveSync({ ...sync, last: new Date().toISOString() });
+    ui.syncMsg = "Pulled from your gist."; ui.syncErr = false;
+  } catch (e) { ui.syncMsg = e.message; ui.syncErr = true; }
+  route();
+}
+
+function syncSection() {
+  const sync = loadSync();
+  const msg = ui.syncMsg ? `<p class="${ui.syncErr ? "err" : "why"}" role="status">${esc(ui.syncMsg)}</p>` : "";
+  if (!sync.token) {
+    return `<span class="label">sync across devices (optional)</span>
+      <p class="dimtext" style="font-size:13px">Saves progress to a secret GitHub gist. Create a fine-grained token with only the <strong>Gists: read and write</strong> permission. It's stored only in this browser. Secret gists are unlisted, not private: anyone with the link can read them. The story bank is never synced.</p>
+      <div class="row" style="margin-top:10px"><input id="gh-token" class="search" style="max-width:360px;font-size:14px" type="password" autocomplete="off" placeholder="github token" aria-label="GitHub token">
+        <button class="btn" data-act="synctoken" type="button">save token</button></div>${msg}`;
+  }
+  return `<span class="label">sync across devices</span>
+    <p class="dimtext" style="font-size:13px">${sync.gistId ? `Gist <a class="btn" href="https://gist.github.com/${esc(sync.gistId)}" target="_blank" rel="noopener noreferrer">${esc(sync.gistId.slice(0, 8))}</a>` : "No gist yet: push creates one."}${sync.last ? ` · last sync ${esc(new Date(sync.last).toLocaleString())}` : ""}</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="syncpush" type="button">push</button>
+      <button class="btn" data-act="syncpull" type="button">pull</button>
+      <button class="btn" data-act="syncforget" type="button">forget token</button>
+    </div>
+    <label class="dimtext" style="display:block;font-size:12px;margin-top:12px">gist id (to pull on a second device)
+      <input id="gist-id" class="search" style="max-width:360px;font-size:14px;display:block" value="${esc(sync.gistId || "")}" autocomplete="off"></label>${msg}`;
 }
 
 document.addEventListener("click", (e) => {
@@ -538,9 +518,16 @@ document.addEventListener("change", (e) => {
     state.ms[p.id] = ticks; touch(); route();
   }
   if (t.id === "import" && t.files[0]) importProgress(t.files[0]);
+  if (t.id === "gist-id") {
+    const id = t.value.trim();
+    if (/^[0-9a-f]{20,40}$/i.test(id)) { saveSync({ ...loadSync(), gistId: id }); ui.syncMsg = "Gist id saved."; ui.syncErr = false; }
+    else { ui.syncMsg = "A gist id is the hex string at the end of the gist's URL."; ui.syncErr = true; }
+    route();
+  }
 });
 
 document.addEventListener("input", (e) => {
+  if (e.target.id === "editor" && ui.ex) { state.code[ui.ex] = e.target.value.slice(0, 20000); save(); return; }
   if (e.target.dataset.story) {
     state.stories[e.target.dataset.story] = e.target.value.slice(0, 10000); save();
     $("lesson-meta").textContent = `${storiesFilled()}/${STORY_PROMPTS.length} written`;
@@ -551,13 +538,27 @@ document.addEventListener("input", (e) => {
   $("results").innerHTML = searchResults(ui.q);
 });
 
+let editorEscaped = false;
+document.addEventListener("keydown", (e) => {
+  if (e.target.id !== "editor") return;
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCurrentExercise(); return; }
+  if (e.key === "Escape") { editorEscaped = true; return; }
+  if (e.key === "Tab" && !e.shiftKey && !editorEscaped) {
+    e.preventDefault();
+    const t = e.target, a = t.selectionStart;
+    t.setRangeText("  ", a, t.selectionEnd, "end");
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if (e.key !== "Escape") editorEscaped = false;
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const onButton = e.target.tagName === "BUTTON" || e.target.tagName === "A" || e.target.tagName === "SUMMARY";
   if (e.key === "r") return randomBite();
   if (e.key === "/") { e.preventDefault(); return go("#/search"); }
   if (e.key === " " && !onButton) {
-    const btn = $("next") || $("rnext") || $("ivnext") || $("ivstart") || $("fcshow") || $("fcrestart");
+    const btn = $("next") || $("rnext") || $("ivnext") || $("ivstart") || $("fcshow") || $("fcrestart") || $("plnext");
     if (btn) { e.preventDefault(); btn.click(); }
     return;
   }
@@ -592,6 +593,11 @@ $("focus").addEventListener("click", () => {
   timer = setInterval(tick, 1000);
 });
 $("random").addEventListener("click", randomBite);
+$("menu").addEventListener("click", () => {
+  const open = $("nav").classList.toggle("open");
+  $("menu").setAttribute("aria-expanded", String(open));
+});
+window.addEventListener("hashchange", () => { $("nav").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false"); });
 
 window.addEventListener("hashchange", route);
 route();

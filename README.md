@@ -3,15 +3,18 @@
 Five-minute learning bites for working developers (3 to 8+ years). No build, no dependencies.
 
 **Run:** open `index.html` in a browser. Progress is kept in localStorage.
-**Test:** `node --test` (review scheduling, streaks, staleness, content shape).
+**Test:** `node --test` (logic, content shape, every exercise solution). **Smoke:** `node scripts/smoke.mjs` drives headless Chrome through every view, checks phone widths and, with axe-core installed, accessibility. CI runs both before deploying.
 
 ## Files
 - `content.js`: all tracks and lessons. Every bite has a `level` (noob, mid, senior, guru); every track has a
   `path` with a goal and curated links per level (shown on the track's "the path" page). Add a lesson by copying one; the test checks the shape.
 - `interview.js`: open-ended flashcards (self-graded, spaced), STAR story prompts, AI mock-interview prompts.
+- `exercises.js` + `practice-views.js`: runnable coding exercises (run in a Web Worker with a timeout) and per-track placement quizzes.
+- `interview-views.js`: interview hub, flashcards, story bank.
 - `projects.js`: capstone projects, one per track and level, with milestones and a self-review list.
 - `logic.js`: spaced review (misses return after 1, 3, 7, 21 days), streak, staleness, search, import validation.
-- `sw.js` + `manifest.webmanifest`: installable, works offline. New deploys show up on the second visit.
+- `sw.js` + `manifest.webmanifest`: installable, works offline. Network-first, so new deploys show up immediately.
+- Optional sync: progress (never the story bank) can be pushed to and pulled from a secret GitHub gist with a gist-only token stored in the browser.
 - `app.js`, `index.html`, `styles.css`: the UI.
 
 ## Keeping it current
