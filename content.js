@@ -5,7 +5,7 @@ const TRACKS = [
   {
     id: "design",
     name: "system design & decomposition",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "building-blocks",
@@ -333,7 +333,7 @@ const TRACKS = [
   {
     id: "core",
     name: "core fundamentals: git, sql, rest",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "first-project",
@@ -631,7 +631,7 @@ const TRACKS = [
   {
     id: "ai-eval",
     name: "ai integration & evaluation",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "llm-basics",
@@ -895,7 +895,7 @@ const TRACKS = [
   {
     id: "devops",
     name: "cloud, devops & security basics",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "laptop-to-internet",
@@ -957,7 +957,7 @@ const TRACKS = [
           "**Readiness** probe: 'send me traffic?' Failing removes the pod from the Service. **Liveness** probe: 'am I stuck?' Failing restarts it. Never check the database in liveness, or a DB blip restarts everything.",
           "Set CPU and memory **requests** (used for scheduling) and a memory **limit**. Exceeding the memory limit gets the container OOM-killed.",
           "Deployments roll out gradually. `maxUnavailable`, `maxSurge` and a readiness probe give you zero-downtime deploys; `kubectl rollout undo` is your rollback.",
-          "Traffic in: **Gateway API** is the successor to Ingress. The popular ingress-nginx controller was retired by the Kubernetes project (best-effort maintenance ended March 2026), so plan a migration.",
+          "Traffic in: **Gateway API** is the successor to Ingress. The popular ingress-nginx controller was retired in March 2026: no more releases or security fixes. Most of its annotations have no drop-in equivalent, so migrate to a Gateway API implementation.",
           "Secrets in Kubernetes are only base64 by default. Turn on encryption at rest or use an external secrets manager.",
         ],
         senior: "Ask whether you need Kubernetes at all. A managed container service (Cloud Run, ECS, Fly, Container Apps) often gives 80% of the value with a fraction of the operations work.",
@@ -983,7 +983,7 @@ const TRACKS = [
           "Pin third-party actions to a full commit **SHA**. In March 2025 the popular `tj-actions/changed-files` action was compromised and dumped secrets in thousands of repos that used a tag.",
           "Set the default `GITHUB_TOKEN` permissions to read-only and grant write per job. Be very careful with `pull_request_target` on forks.",
           "Ship small and often, behind feature flags, with canary or progressive rollout and an automatic rollback on error-rate spikes.",
-          "Publish packages with **trusted publishing** (OIDC) and provenance instead of long-lived tokens. npm worms in 2025 spread through stolen publish tokens.",
+          "Publish packages with **trusted publishing** (OIDC) and provenance instead of long-lived tokens. That stops stolen-token worms, but a compromised CI job can still publish, so protect the release workflow itself.",
         ],
         senior: "Measure delivery with the DORA metrics (deploy frequency, lead time, change failure rate, time to restore). They tell you where the pipeline really hurts.",
         quiz: [
@@ -1189,7 +1189,7 @@ const TRACKS = [
   {
     id: "secrel",
     name: "security & reliability as features",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "security-mindset",
@@ -1222,7 +1222,7 @@ const TRACKS = [
         level: "mid",
         title: "owasp top 10, 2025 edition",
         mins: 6,
-        tldr: "The 2025 list keeps broken access control at #1 and adds software supply chain failures and mishandled exceptions.",
+        tldr: "The 2025 list (finalized early 2026) keeps broken access control at #1 and adds software supply chain failures and mishandled exceptions.",
         chunks: [
           "**A01 Broken Access Control** is still #1. The classic: `GET /invoices/123` works for any logged-in user (IDOR). Check ownership on the server for every object.",
           "**A03 Software Supply Chain Failures** is new: compromised dependencies, build systems and distribution. Lockfiles, provenance and fewer dependencies are your defense.",
@@ -1251,7 +1251,7 @@ const TRACKS = [
         chunks: [
           "**Prompt injection** is direct (the user types it) or **indirect** (hidden in a web page, email, PDF or tool result the model reads). There is no reliable filter for it.",
           "The **lethal trifecta** (Simon Willison): private data + untrusted content + a way to send data out. An agent with all three can be tricked into leaking your data. Remove one leg.",
-          "**Excessive agency** (OWASP LLM06): give tools least privilege, read-only by default, scoped to the user, with human confirmation for destructive or external actions.",
+          "**Excessive agency** (#3 in the 2026 OWASP LLM list, up from #6): give tools least privilege, read-only by default, scoped to the user, with human confirmation for destructive or external actions. OWASP also publishes a separate **Top 10 for Agentic Applications** (goal hijack, tool misuse, memory poisoning and more).",
           "Also on the OWASP LLM list: system prompt leakage, vector store weaknesses, and **unbounded consumption** (someone runs up your token bill). Rate-limit and cap cost per user.",
           "Defend in layers: treat model output as untrusted, isolate tool execution in sandboxes, log every tool call, and red-team with known injection payloads.",
         ],
@@ -1402,9 +1402,9 @@ const TRACKS = [
         mins: 6,
         tldr: "2025 was the year of package-registry worms. Your dependencies and your build pipeline are attack surface.",
         chunks: [
-          "In 2025 attackers phished npm maintainers and hijacked very popular packages, and the self-replicating **Shai-Hulud** worm stole tokens from developer machines and CI to publish more malicious versions.",
+          "In 2025 attackers phished npm maintainers and hijacked very popular packages, and the self-replicating **Shai-Hulud** worm stole tokens to publish more malicious versions. In May 2026 **Mini Shai-Hulud** published through hijacked CI with valid trusted-publishing provenance: provenance proves where a package was built, not that it is safe.",
           "Use lockfiles and install exactly from them (`npm ci`, `uv sync --locked`), review lockfile diffs, and avoid running dependency install scripts where your package manager allows it (pnpm doesn't run them by default).",
-          "**Wait before upgrading**: a minimum release age (Renovate, pnpm and others support it) means most malicious versions are caught and pulled before you install them.",
+          "**Wait before upgrading**: a minimum release age (Renovate supports it; pnpm 11 defaults to one day) means most malicious versions are caught and pulled before you install them.",
           "Know what you ship: **SBOMs** (CycloneDX, SPDX), build **provenance** (SLSA, npm provenance, Sigstore), and use OpenSSF Scorecard to judge a dependency's health.",
           "Fewer dependencies is the best control. Vendor or rewrite tiny ones.",
         ],
@@ -1491,7 +1491,7 @@ const TRACKS = [
   {
     id: "agents",
     name: "agentic ai & ai-native workflows",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "ai-assistant-week1",
@@ -1551,7 +1551,8 @@ const TRACKS = [
           "Architecture: a **host** (Claude, an IDE, your app) runs **clients**, each connected to one **server** that exposes capabilities. Messages are JSON-RPC 2.0.",
           "Servers offer **tools** (actions the model can call), **resources** (data to read) and **prompts** (templates). Clients can offer **sampling**, **roots** and **elicitation** (asking the user for input).",
           "Transports: **stdio** for local servers launched as a process, **Streamable HTTP** for remote ones. Remote servers use OAuth 2.1-based authorization.",
-          "Governance: Anthropic donated MCP to the Linux Foundation's Agentic AI Foundation in December 2025, alongside other agent standards. It is the de facto cross-vendor standard.",
+          "The **2026-07-28** spec made the protocol **stateless**: no initialize handshake or session id; version and capabilities travel with each request, servers answer `server/discover`, and Tasks became an official extension. Check which version your SDK and clients speak.",
+          "Governance: Anthropic donated MCP to the Linux Foundation's Agentic AI Foundation (AAIF) in December 2025; the Agent Skills standard followed. It is the de facto cross-vendor standard.",
           "There are official SDKs in TypeScript, Python, Java, Kotlin, C#, Go, Rust and more. A useful server can be under 100 lines.",
         ],
         senior: "Decide what your company exposes as MCP servers (internal docs, tickets, observability, deploy status) and who owns them. It's an internal platform; it needs auth, audit logs and versioning like any other API.",
@@ -1560,10 +1561,11 @@ const TRACKS = [
           { q: "In MCP, a 'resource' is…", options: ["a CPU quota", "data the server exposes for the model or user to read", "a tool call", "a billing unit"], answer: 1, why: "Tools act; resources provide context to read." },
         ],
         task: "20 min: using the official SDK in your main language, build a stdio MCP server with one read-only tool (for example 'search my notes folder') and connect it to your AI client.",
-        ai: "Check the spec version your client supports. The spec moves quickly, and the date-versioned releases (like 2025-11-25) matter for auth features.",
+        ai: "Check the spec version your client supports. Releases are dated (2025-11-25, 2026-07-28) and the stateless 2026 revision changed the wire protocol, so old and new peers may not interoperate.",
         sources: [
           { label: "modelcontextprotocol.io", url: "https://modelcontextprotocol.io/" },
           { label: "MCP specification", url: "https://modelcontextprotocol.io/specification/latest" },
+          { label: "MCP blog: the 2026-07-28 specification", url: "https://blog.modelcontextprotocol.io/posts/2026-07-28/" },
         ],
       },
       {
@@ -1671,7 +1673,7 @@ const TRACKS = [
         tldr: "Instructions guide the agent; hooks guarantee behavior. Package your team's know-how so every session starts smart.",
         chunks: [
           "**Custom commands**: saved prompts for repeated tasks (`/review`, `/release-notes`, `/new-endpoint`).",
-          "**Skills**: folders with a `SKILL.md` (instructions, plus optional scripts and references) that the agent loads only when relevant, so they don't fill the context. Anthropic published the Agent Skills format as an open standard in December 2025.",
+          "**Skills**: folders with a `SKILL.md` (instructions, plus optional scripts and references) that the agent loads only when relevant, so they don't fill the context. Anthropic published the Agent Skills format as an open standard in December 2025 and later donated it to the AAIF; dozens of tools (Copilot, Cursor, VS Code, ChatGPT and more) support it.",
           "**Hooks**: your scripts that run on agent events, such as before a tool call or after a file edit. Use them to run the formatter, block dangerous commands, or enforce rules every time.",
           "**Subagents**: specialists with their own context and tool permissions (a reviewer, a test runner, a researcher).",
           "Rule of thumb: put guidance in instructions and skills, and anything that must always happen in a hook.",
@@ -1782,7 +1784,7 @@ const TRACKS = [
   {
     id: "arch",
     name: "architecture & cloud evolution",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "cloud-basics",
@@ -1841,7 +1843,7 @@ const TRACKS = [
         chunks: [
           "**Residency** is where data is stored. **Sovereignty** is whose laws apply. EU data in an EU region of a US provider can still fall under the US CLOUD Act.",
           "The **EU Data Act** has applied since 12 September 2025. It requires cloud providers to make switching easier and phases out switching (including egress) charges by January 2027.",
-          "The **EU AI Act** applies in stages: prohibited practices from February 2025, general-purpose AI model duties from August 2025, most high-risk rules later. Check the current timeline; some dates have been under revision.",
+          "The **EU AI Act** applies in stages: prohibited practices from February 2025, general-purpose AI model duties from August 2025, transparency duties from August 2026. The **Digital Omnibus** (in force July 2026) delayed high-risk rules to December 2027 (stand-alone systems like hiring or credit scoring) and August 2028 (AI inside regulated products).",
           "Sovereign cloud offers are growing (EU-operated regions and partners run by local entities). Know what each actually guarantees: operations staff, key control, legal entity.",
           "Practical defaults: classify data, encrypt with keys you control (BYOK or HYOK), and keep a data map of what goes where, including to AI providers.",
         ],
@@ -1991,7 +1993,7 @@ const TRACKS = [
           "Strategies from cheap to expensive: **backup and restore**, **pilot light** (data replicated, compute off), **warm standby** (scaled down), **active-active** (all regions serve).",
           "Backups: the 3-2-1 rule (three copies, two media, one offsite), immutable copies against ransomware, and **restore tests** on a schedule.",
           "Active-active is mostly a data problem: replication lag, conflicts and consistency. Compute is the easy part.",
-          "Single-region dependencies are everywhere. The large us-east-1 outage in October 2025 took down many services that thought they were multi-region, through hidden control-plane dependencies.",
+          "Single-region dependencies are everywhere. The us-east-1 outage of 20 October 2025 (a race condition in DynamoDB's DNS automation left its endpoint empty) cascaded through AWS services for about 15 hours and hit many apps that thought they were multi-region.",
         ],
         senior: "Run a real failover drill at least once a year. Paper DR plans fail on details like DNS TTLs, missing secrets in the other region, and capacity limits.",
         quiz: [
@@ -2074,7 +2076,7 @@ const TRACKS = [
   {
     id: "lang",
     name: "focused language specialization",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "choose-language",
@@ -2109,7 +2111,7 @@ const TRACKS = [
         chunks: [
           "**uv** (from Astral) replaced pip, venv, pip-tools and pyenv for many teams: `uv init`, `uv add`, `uv run`. Fast and lockfile-based.",
           "Type hints plus a checker (pyright, mypy, or newer fast checkers) catch bugs before runtime. **Pydantic** validates data at the edges.",
-          "Python 3.14 (October 2025) brought officially supported **free-threaded** builds (no GIL, optional), template strings (`t'...'`, PEP 750) and deferred evaluation of annotations.",
+          "Python 3.14 (October 2025) brought officially supported **free-threaded** builds (no GIL, optional) and template strings (`t'...'`). **Python 3.15** (October 2026) adds **lazy imports** (`lazy import x`), a built-in `frozendict`, UTF-8 as the default encoding, and the Tachyon sampling profiler.",
           "Use `asyncio` for I/O-heavy work (many API calls); processes or native libraries for CPU-heavy work.",
           "Ruff for linting and formatting in one fast tool.",
         ],
@@ -2120,6 +2122,7 @@ const TRACKS = [
         task: "15 min: convert one small project to uv (`uv init`, `uv add` your deps) and add ruff and a type checker to it.",
         ai: "Ask the model which Python version it's targeting. Generated code often uses old patterns (`typing.List`, `setup.py`) by default.",
         sources: [
+          { label: "What's new in Python 3.15", url: "https://docs.python.org/3/whatsnew/3.15.html" },
           { label: "What's new in Python 3.14", url: "https://docs.python.org/3/whatsnew/3.14.html" },
           { label: "uv docs", url: "https://docs.astral.sh/uv/" },
         ],
@@ -2134,8 +2137,8 @@ const TRACKS = [
           "Turn on `strict` (and `noUncheckedIndexedAccess`). Use `unknown` instead of `any` for things you haven't checked yet.",
           "**Discriminated unions** (`{ status: 'ok', data } | { status: 'error', error }`) plus exhaustive `switch` make impossible states impossible.",
           "Validate external data (API bodies, env vars, model output) with a schema library like zod or valibot, and infer the static type from the schema.",
-          "Node.js runs TypeScript files directly by **stripping types** (unflagged since Node 22.18 and 23.6). No build step for scripts.",
-          "The TypeScript compiler is being ported to Go (TypeScript 7, 'tsgo'), about 10x faster builds and editor responsiveness in large codebases.",
+          "Node.js runs TypeScript files directly by **stripping types** (on by default since Node 22.18 and 23.6, marked stable in Node 24). Use `erasableSyntaxOnly` so your code stays strippable.",
+          "**TypeScript 7.0** (July 2026) is the compiler rewritten in Go: typically 8 to 12x faster builds, shipped as the normal `tsc`. It has no public compiler API yet, so some tools still need TypeScript 6 alongside.",
         ],
         senior: "Typing a large codebase is a migration project: turn on strictness per folder, track `any` counts in CI, and type the boundaries first, where the bugs come in.",
         quiz: [
@@ -2180,10 +2183,10 @@ const TRACKS = [
         mins: 5,
         tldr: "Java 21 and 25 are not your old Java: virtual threads, records, pattern matching, and much less ceremony.",
         chunks: [
-          "**Java 25** (September 2025) is the current LTS, following 21. Plan upgrades LTS to LTS.",
+          "**Java 25** (September 2025) is the current LTS, following 21; **Java 27** (September 2026) is a short-lived feature release. LTS releases come every two years, so plan upgrades LTS to LTS.",
           "**Virtual threads** (final in Java 21) make blocking code scale like async code. Thread-per-request is back for I/O-heavy services.",
           "**Records** for data, **sealed** interfaces for closed hierarchies, and **pattern matching** in `switch` for exhaustive handling, the same idea as TypeScript's discriminated unions.",
-          "Spring Boot 4 (November 2025) builds on Spring Framework 7 and a Java 17 baseline; Quarkus and Micronaut are lighter alternatives. GraalVM native images cut startup for serverless.",
+          "Spring Boot 4 (November 2025) builds on Spring Framework 7 and a Java 17 baseline; 4.1 (June 2026) added gRPC auto-configuration and runs up to Java 27. Quarkus and Micronaut are lighter alternatives; GraalVM native images cut startup for serverless.",
           "Learning Java in 2026: build one REST service with Spring Boot, Postgres and Testcontainers end to end.",
         ],
         senior: "Upgrading legacy Java is a key enterprise skill: use OpenRewrite recipes for automated migrations (javax to jakarta, JUnit 4 to 5, version bumps), and let agents handle the long tail under test coverage.",
@@ -2255,7 +2258,7 @@ const TRACKS = [
         mins: 4,
         tldr: "Beyond Java, C#/.NET and Kotlin run a huge share of enterprise, Android and game code. Your skills transfer quickly.",
         chunks: [
-          "**C#/.NET** is open source and cross-platform, with yearly releases and a long-term-support release every two years (.NET 10, November 2025, is LTS).",
+          "**C#/.NET** is open source and cross-platform, with yearly releases and a long-term-support release every two years (.NET 10 from November 2025 is LTS until late 2028; .NET 11 with C# 15 shipped November 2026 as a two-year release).",
           "ASP.NET Core is one of the fastest mainstream web frameworks. .NET is strong in enterprise, Azure shops, and games (Unity).",
           "**Kotlin** runs on the JVM with **null safety** built into the type system and coroutines for async. It's the default for Android and growing on the server (Spring, Ktor).",
           "Both have modern features you know from TypeScript and Rust: pattern matching, records or data classes, async/await or coroutines.",
@@ -2397,7 +2400,7 @@ const TRACKS = [
   {
     id: "craft",
     name: "craft: debugging, testing & writing",
-    checked: "2026-06",
+    checked: "2026-11",
     lessons: [
       {
         id: "learning-to-learn",

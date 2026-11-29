@@ -32,6 +32,29 @@ function isStale(checked, now, months = 6) {
   return (d.getFullYear() - y) * 12 + (d.getMonth() + 1 - m) > months;
 }
 
-return { DAY, schedule, dueIds, localDay, bumpStreak, isStale };
+// Search: every whitespace-separated term must appear (case-insensitive).
+function matches(text, query) {
+  const t = text.toLowerCase();
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.length > 0 && terms.every((w) => t.includes(w));
+}
+
+// Imported progress comes from a user file: accept only the shape the app writes.
+function validProgress(p) {
+  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  if (!isObj(p) || !isObj(p.done) || !isObj(p.cards)) return false;
+  if (!Object.values(p.done).every((v) => v === true)) return false;
+  if (!Object.values(p.cards).every((c) => isObj(c) && Number.isFinite(c.box) && Number.isFinite(c.due))) return false;
+  if (p.ms !== undefined && (!isObj(p.ms) || !Object.values(p.ms).every((a) => Array.isArray(a) && a.every((v) => typeof v === "boolean")))) return false;
+  return true;
+}
+
+function shuffle(arr, rand = Math.random) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+return { DAY, schedule, dueIds, localDay, bumpStreak, isStale, matches, validProgress, shuffle };
 })(); // scoped so the page scripts can reuse these names
 if (typeof module !== "undefined") module.exports = Logic;

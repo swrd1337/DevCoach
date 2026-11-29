@@ -40,6 +40,42 @@ test("staleness after 6 months", () => {
   assert.strictEqual(L.isStale("2026-04", now), true);
 });
 
+test("search matches all terms, case-insensitive", () => {
+  assert.strictEqual(L.matches("Transactional Outbox pattern", "outbox trans"), true);
+  assert.strictEqual(L.matches("Transactional Outbox pattern", "outbox kafka"), false);
+  assert.strictEqual(L.matches("anything", "   "), false);
+});
+
+test("validProgress accepts what the app writes and rejects junk", () => {
+  assert.strictEqual(L.validProgress({ done: { a: true }, cards: { "a:0": { box: 0, due: 1 } }, ms: { p: [true, false] } }), true);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {} }), true);
+  assert.strictEqual(L.validProgress(null), false);
+  assert.strictEqual(L.validProgress({ done: [], cards: {} }), false);
+  assert.strictEqual(L.validProgress({ done: { a: "<img>" }, cards: {} }), false);
+  assert.strictEqual(L.validProgress({ done: {}, cards: { x: { box: "1", due: 2 } } }), false);
+  assert.strictEqual(L.validProgress({ done: {}, cards: {}, ms: { p: ["x"] } }), false);
+});
+
+test("shuffle keeps every element", () => {
+  const a = [1, 2, 3, 4, 5];
+  assert.deepStrictEqual(L.shuffle(a).sort(), a);
+  assert.deepStrictEqual(a, [1, 2, 3, 4, 5]);
+});
+
+test("projects: one per track and level, well formed", () => {
+  const { PROJECTS } = require("./projects.js");
+  const ids = new Set();
+  for (const t of TRACKS) {
+    const ps = PROJECTS[t.id];
+    assert.ok(ps, `no projects for ${t.id}`);
+    assert.deepStrictEqual(ps.map((p) => p.level), ["noob", "mid", "senior", "guru"], t.id);
+    for (const p of ps) {
+      assert.ok(!ids.has(p.id), "duplicate " + p.id); ids.add(p.id);
+      assert.ok(p.title && p.brief && p.milestones.length >= 3 && p.review.length >= 2, p.id);
+    }
+  }
+});
+
 test("content is well formed", () => {
   const ids = new Set();
   for (const t of TRACKS) {
