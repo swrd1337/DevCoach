@@ -297,13 +297,31 @@ function route() {
     : home();
   renderChrome(byId[id] ? id : projectById[pid] ? pid : null, track ? track.id : placeTrack ? placeTrack.id : null);
   const f = focused && $(focused);
-  if (f && !f.disabled) f.focus();
-  if (h === "#/search") $("q").focus();
+  if (f && !f.disabled) f.focus({ preventScroll: true });
+  // A new page scrolls to its content (on phones the track list sits below it); re-renders of the same page don't.
+  if (h !== lastHash) {
+    if (lastHash !== null) showContent();
+    lastHash = h;
+  }
+  if (h === "#/search") $("q").focus({ preventScroll: true });
+}
+
+let lastHash = null;
+const narrow = () => matchMedia("(max-width: 900px)").matches;
+const motion = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+function showContent() {
+  if (narrow()) $("view").closest(".window").scrollIntoView({ block: "start" });
+  else window.scrollTo(0, 0);
+}
+
+// Keeps the thing you just revealed, and the button for the next step, on screen.
+function reveal(...els) {
+  for (const el of els) if (el) el.scrollIntoView({ block: "nearest", behavior: motion() });
 }
 
 function go(hash) {
-  window.scrollTo(0, 0);
-  if (location.hash === hash) route(); else location.hash = hash;
+  if (location.hash === hash) { route(); showContent(); } else location.hash = hash;
 }
 
 function randomBite() {
@@ -326,7 +344,10 @@ ${l.chunks.map((c) => "- " + c.replace(/\*\*/g, "")).join("\n")}
 
 const actions = {
   random: randomBite,
-  next() { ui.shown++; route(); },
+  next() {
+    ui.shown++; route();
+    reveal(document.querySelector(".chunks li:last-child"), $("next") ? $("next").parentElement : null);
+  },
   all() { ui.shown = byId[ui.id].chunks.length; route(); },
   answer(el) {
     const i = Number(el.dataset.i);
@@ -345,6 +366,7 @@ const actions = {
       if (i !== byId[ui.id].quiz[k].answer) state.cards[`${ui.id}:${k}`] = schedule(null, false, Date.now());
     }
     touch(); route();
+    revealAnswer(el.dataset.q);
   },
   rnext() { ui.idx++; ui.picked = null; route(); },
   ivstart() {
@@ -379,7 +401,7 @@ const actions = {
 
 ${written.map((p) => `## ${p.title}\n${state.stories[p.id].trim()}`).join("\n\n") || "(no stories written yet)"}`, "stories");
   },
-  fcshow() { ui.shown = true; route(); },
+  fcshow() { ui.shown = true; route(); reveal($("fcgot") && $("fcgot").parentElement); },
   fcgrade(el) {
     const id = ui.queue[ui.idx], ok = el.dataset.ok === "1";
     // Past the last box a card is learned: keep it, far in the future, so it still counts as seen.
@@ -593,6 +615,19 @@ $("focus").addEventListener("click", () => {
   timer = setInterval(tick, 1000);
 });
 $("random").addEventListener("click", randomBite);
+// After an answer: show the explanation and whatever button comes next.
+function revealAnswer(key) {
+  const q = document.getElementById(`o-${key}-0`)?.closest(".q");
+  if (!q) return;
+  const nextRow = q.nextElementSibling && q.nextElementSibling.classList.contains("row") ? q.nextElementSibling : null;
+  reveal(q.querySelector(".why"), nextRow);
+}
+
+$("nav").addEventListener("click", (e) => {
+  if (!e.target.closest("a, button")) return;
+  $("nav").classList.remove("open"); $("menu").setAttribute("aria-expanded", "false");
+});
+$("totracks").addEventListener("click", () => $("w1").closest(".window").scrollIntoView({ block: "start", behavior: motion() }));
 $("menu").addEventListener("click", () => {
   const open = $("nav").classList.toggle("open");
   $("menu").setAttribute("aria-expanded", String(open));

@@ -43,6 +43,7 @@ kbd { font: inherit; font-size: 11px; color: var(--dim); margin-left: 4px; }
 .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 13px; }
 .meta { color: var(--dim); font-size: 12px; }
 .menu-btn { display: none; }
+.mobile-only { display: none; }
 .today li { display: grid; grid-template-columns: 32px 1fr auto; align-items: baseline; }
 .tick { width: 18px; height: 18px; border: 1px solid var(--faint); border-bottom: 2px solid var(--faint); align-self: center; }
 .tick.on { background: var(--accent-lav); border-color: var(--accent-lav); }
@@ -177,8 +178,21 @@ pre.solution { margin-top: 10px; padding: 12px; border: 1px solid var(--line); f
   .grid { grid-template-columns: 1fr; }
   .grid > .window:last-child { order: -1; } /* content first on phones; the track list follows */
 }
+@media (max-width: 900px) {
+  .mobile-only { display: inline-flex; }
+  /* sticky header: anything scrolled into view stops below it */
+  .top { position: sticky; top: 0; z-index: 10; background: var(--background); border-bottom: 1px solid var(--line); padding-top: 12px; padding-bottom: 10px; }
+  .window, .q, .why, .row, .chunks li, .label { scroll-margin-top: 84px; scroll-margin-bottom: 24px; }
+  .track > summary { padding: 14px 0 12px; }
+  .lessons { gap: 2px; }
+  .lessons a { display: inline-block; padding: 9px 0 4px; }
+  .opt { min-height: 44px; }
+  .row .btn { min-height: 44px; display: inline-flex; align-items: center; }
+}
 @media (max-width: 700px) {
   .menu-btn { display: inline-block; }
+  .actions a, .actions button { padding: 16px 0 3px; } /* ~44px tap height, underline stays under the word */
+  .actions { gap: 2px; }
   .actions { display: none; width: 100%; flex-direction: column; align-items: flex-start; gap: 14px; padding: 6px 0 10px; }
   .actions.open { display: flex; }
 }

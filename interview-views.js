@@ -75,7 +75,7 @@ function answerInterview(i) {
   const qid = ui.qs[ui.idx];
   if (i === questionOf(qid).q.answer) ui.score++;
   else { ui.missed.push(qid); state.cards[qid] = schedule(null, false, Date.now()); }
-  touch(); route();
+  touch(); route(); revealAnswer("iv");
 }
 
 // Flashcards: due first, then new, then the rest; session length follows the drill's question count.

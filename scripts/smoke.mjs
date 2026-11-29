@@ -154,10 +154,23 @@ try {
       const over = await ev(`document.documentElement.scrollWidth - window.innerWidth`);
       check(`no overflow ${width}px ${r}`, over <= 0, `${over}px`);
     }
+    // tapping a bite in the track list (below the content) must bring its content into view
+    await open("#/", 200);
+    await ev(`document.querySelector("#tracks details").open = true`);
+    await ev(`document.querySelector("#tracks .lessons a[href^='#/b/']").scrollIntoView()`); await wait(50);
+    await ev(`document.querySelector("#tracks .lessons a[href^='#/b/']").click()`); await wait(400);
+    const top = await ev(`document.getElementById("view").getBoundingClientRect().top`);
+    check(`opening a bite shows its content ${width}px`, top >= 0 && top < 300, `view top ${Math.round(top)}`);
+    await ev(`document.getElementById("next").click()`); await wait(600);
+    const nextVisible = await ev(`(() => { const r = document.getElementById("next").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`);
+    check(`next button stays on screen ${width}px`, nextVisible);
+    const small = await ev(`[...document.querySelectorAll(".row .btn, .opt")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 40).length`);
+    check(`tap targets at least 40px ${width}px`, small === 0, `${small} small`);
     check(`menu hidden by default ${width}px`, await ev(`getComputedStyle(document.getElementById("nav")).display === "none"`));
     await ev(`document.getElementById("menu").click()`); await wait(50);
     check(`menu opens ${width}px`, await ev(`getComputedStyle(document.getElementById("nav")).display !== "none"`));
-    await ev(`document.getElementById("menu").click()`);
+    await ev(`document.querySelector("#nav a[href='#/library']").click()`); await wait(200);
+    check(`menu closes after choosing ${width}px`, await ev(`getComputedStyle(document.getElementById("nav")).display === "none"`));
   }
   await send("Emulation.clearDeviceMetricsOverride");
 

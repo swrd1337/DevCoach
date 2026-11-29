@@ -60,6 +60,7 @@ async function runCurrentExercise() {
   ui.running = false; ui.result = res;
   if (res.results && res.results.length && res.results.every((t) => t.ok)) { state.ex[x.id] = true; touch(); }
   route();
+  reveal(document.querySelector("[aria-live] .label, [aria-live] .err"));
 }
 
 /* ---------- placement quiz ---------- */
@@ -99,5 +100,5 @@ function answerPlacement(i) {
   const r = (ui.byLevel[lvl] = ui.byLevel[lvl] || { right: 0, total: 0 });
   r.total++; if (i === q.answer) r.right++;
   if (ui.idx === ui.qs.length - 1) { state.placed[ui.place] = Logic.placementLevel(ui.byLevel); save(); }
-  route();
+  route(); revealAnswer("pl");
 }
