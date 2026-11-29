@@ -146,7 +146,7 @@ try {
   await ev(`localStorage.removeItem("devcoach:sync")`);
 
   // phones: no sideways overflow, menu toggles
-  const routes = ["#/", "#/b/caching", "#/b/bj-jpa", "#/b/fe-agent-ui", "#/b/cs-discord-messages", "#/b/pm-cloudflare-2025", "#/t/design", "#/library", "#/projects", "#/p/p-design-mid", "#/interview", "#/flashcards", "#/stories", "#/code", "#/code/lru-cache", "#/search", "#/review"];
+  const routes = ["#/", "#/b/caching", "#/b/hw-caches", "#/b/net-tls", "#/b/bj-jpa", "#/b/fe-agent-ui", "#/b/cs-discord-messages", "#/b/pm-cloudflare-2025", "#/t/design", "#/library", "#/projects", "#/p/p-design-mid", "#/interview", "#/flashcards", "#/stories", "#/code", "#/code/lru-cache", "#/search", "#/review"];
   for (const width of [390, 320]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 2, mobile: true });
     for (const r of routes) {

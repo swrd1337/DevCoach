@@ -8,10 +8,10 @@ Five-minute learning bites for working developers, from noob to guru. Built for 
 
 | | |
 |---|---|
-| **15 tracks, 163 bites** | In learning order: core fundamentals, languages, Java & Spring backend, frontend for the agent era, craft, system design, DevOps, security, architecture, AI integration, agents, offensive security, real-world case studies, postmortems, and fullstack interview prep. Every bite has a level (noob, mid, senior, guru). |
+| **17 tracks, 175 bites** | In learning order: core fundamentals, hardware & architecture, networking, languages, Java & Spring backend, frontend for the agent era, craft, system design, DevOps, security, architecture, AI integration, agents, offensive security, real-world case studies, postmortems, and fullstack interview prep. Every bite has a level (noob, mid, senior, guru). |
 | **The path** | Each track has a noob-to-guru page: what you should be able to do at each level, the bites for it, and curated books, courses, docs and practice sites. |
 | **Library** | All ~400 curated resources in one place, filterable by level. |
-| **60 capstone projects** | One per track and level, with milestones to tick off and a self-review checklist. |
+| **68 capstone projects** | One per track and level, with milestones to tick off and a self-review checklist. |
 | **16 coding exercises** | Interview-style JavaScript problems with tests that run in your browser. |
 | **Interview prep** | Timed multiple-choice drill (configurable count and timer), 68 open-question flashcards with model answers, a STAR story bank, and prompts for AI mock interviews. |
 | **Placement quizzes** | Find your starting level per track. |

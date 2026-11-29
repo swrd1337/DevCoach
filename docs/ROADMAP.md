@@ -15,7 +15,7 @@ Open ideas and known gaps, for future sessions. Move items to done (or delete th
 
 ## Known gaps
 
-- Not every fact is verified against a primary source. Verified with web searches: the dated claims in most tracks (Nov 2026), the hacking and interview tracks, the newer case studies and postmortems, and the Spring Boot 4 / Spring AI / Modulith facts. Still written from model knowledge: older case studies (Snowflake, Instagram, Slack, Airbnb, Shopify, Stripe, Magic Pocket), Knight Capital details, many flashcard answers, and the Spring Security, Testcontainers, Actuator and JPA bites.
+- Not every fact is verified against a primary source. Verified with web searches: the dated claims in most tracks (Nov 2026), the hacking and interview tracks, the newer case studies and postmortems, and the Spring Boot 4 / Spring AI / Modulith facts. Still written from model knowledge: older case studies (Snowflake, Instagram, Slack, Airbnb, Shopify, Stripe, Magic Pocket), Knight Capital details, many flashcard answers, the Spring Security, Testcontainers, Actuator and JPA bites, and the hardware and networking tracks (except certificate lifetimes and post-quantum TLS, which were verified).
 - Some Spring Boot 4 details come from third-party blogs rather than the official release notes.
 - Tested in headless Chrome only; not yet on real iPhone/Android devices (Safari's service worker, clipboard and sticky header behavior).
 - No JSDoc type-checking yet (`tsc --checkJs` in CI would catch renamed-variable bugs).
