@@ -198,7 +198,9 @@ function lesson(l) {
   ui.revealed = true;
   const capstone = PROJECTS[l.track.id].find((p) => p.level === l.level);
   html += `<div class="${anim}">
+    ${l.diagram ? `<span class="label">diagram</span><pre class="diagram">${esc(l.diagram)}</pre>` : ""}
     <span class="label">senior lens</span><p class="reading">${fmt(l.senior)}</p>
+    ${l.think ? `<span class="label lav">what would you do?</span><ol class="chunks reading">${l.think.map((t, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${fmt(t)}</span></li>`).join("")}</ol>` : ""}
     <span class="label lav">check yourself</span>
     ${l.quiz.map((q, qi) => quizBlock(q, ui.answers[qi], qi, ui.seed)).join("")}
     <span class="label">try it</span><p class="reading">${fmt(l.task)}</p>

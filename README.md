@@ -6,7 +6,7 @@ Five-minute learning bites for working developers (3 to 8+ years). No build, no 
 **Test:** `node --test` (logic, content shape, every exercise solution). **Smoke:** `node scripts/smoke.mjs` drives headless Chrome through every view, checks phone widths and, with axe-core installed, accessibility. CI runs both before deploying.
 
 ## Files
-- `content.js`: all tracks and lessons. Every bite has a `level` (noob, mid, senior, guru); every track has a
+- `content.js`: all tracks and lessons, in suggested learning order (foundations first, interview prep last). Lessons may add a `diagram` and `think` questions (used by the case studies and postmortems). Every bite has a `level` (noob, mid, senior, guru); every track has a
   `path` with a goal and curated links per level (shown on the track's "the path" page). Add a lesson by copying one; the test checks the shape.
 - `interview.js`: open-ended flashcards (self-graded, spaced), STAR story prompts, AI mock-interview prompts.
 - `exercises.js` + `practice-views.js`: runnable coding exercises (run in a Web Worker with a timeout) and per-track placement quizzes.

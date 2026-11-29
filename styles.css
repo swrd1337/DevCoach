@@ -173,6 +173,7 @@ textarea.plain { display: block; width: 100%; max-width: 760px; margin-top: 8px;
 textarea.plain:focus { border-bottom-color: var(--accent-lav); }
 .story { display: block; }
 textarea.code { font-family: var(--font-sans), ui-monospace, monospace; font-size: 14px; tab-size: 2; white-space: pre; overflow-x: auto; }
+pre.diagram { font-size: 13px; line-height: 1.6; color: var(--foreground); padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: pre; }
 pre.solution { margin-top: 10px; padding: 12px; border: 1px solid var(--line); font-size: 13px; overflow-x: auto; }
 .err-text { color: var(--destructive); }
 .filebtn:focus-within { outline: 2px solid var(--accent-lav); outline-offset: 2px; }

@@ -150,6 +150,8 @@ test("content is well formed", () => {
       assert.ok(l.chunks.length >= 3, l.id);
       assert.ok(l.sources.length >= 1, l.id);
       for (const q of l.quiz) assert.ok(q.answer >= 0 && q.answer < q.options.length, `${l.id}: ${q.q}`);
+      if (l.diagram !== undefined) assert.ok(typeof l.diagram === "string" && !/[\u2190-\u21ff]/.test(l.diagram), `${l.id} diagram must be plain ASCII arrows`);
+      if (l.think !== undefined) assert.ok(Array.isArray(l.think) && l.think.length >= 2, `${l.id} think`);
     }
   }
 });
