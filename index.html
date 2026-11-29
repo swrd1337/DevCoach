@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevCoach</title>
+  <meta name="description" content="Five-minute learning bites for developers, from noob to guru.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#/"><img src="icon.svg" alt="" width="30" height="30">DevCoach<span class="cursor">_</span></a>
+    <nav class="actions" aria-label="tools">
+      <span class="meta" id="stats"></span>
+      <a class="btn" href="#/library">library</a>
+      <a class="btn" id="review-link" href="#/review">review</a>
+      <button class="btn" id="random" type="button">random bite <kbd>r</kbd></button>
+      <button class="btn" id="focus" type="button">focus 15m</button>
+    </nav>
+  </header>
+  <main class="grid">
+    <section class="window" aria-labelledby="w1">
+      <div class="wtitle"><span id="w1">#01 tracks</span><span id="overall"></span></div>
+      <ol class="tracks" id="tracks"></ol>
+    </section>
+    <section class="window" aria-labelledby="w2">
+      <div class="wtitle"><span id="w2">#02 bite</span><span id="lesson-meta"></span></div>
+      <div id="view" class="view"></div>
+    </section>
+  </main>
+  <script src="logic.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
