@@ -2404,6 +2404,7 @@ const TRACKS = [
           { label: "OpenFeature", url: "https://openfeature.dev/" },
           { label: "Argo Rollouts", url: "https://argoproj.github.io/rollouts/" },
           { label: "Martin Fowler: feature toggles", url: "https://martinfowler.com/articles/feature-toggles.html" },
+          { label: "ByteByteGo: top 5 most-used deployment strategies (10 min)", url: "https://www.youtube.com/watch?v=AWVTKBUnoIg" },
         ],
       },
       {
@@ -2821,6 +2822,7 @@ const TRACKS = [
         sources: [
           { label: "37signals: cloud exit", url: "https://basecamp.com/cloud-exit" },
           { label: "OpenTofu", url: "https://opentofu.org/" },
+          { label: "Lex Fridman: DHH on why 37signals left the cloud (19 min)", url: "https://www.youtube.com/watch?v=0_sxIbgys9A" },
         ],
       },
       {
@@ -3160,6 +3162,7 @@ const TRACKS = [
         ai: "Agents can turn a week of trace data into an eval set. Ask for the 30 most different failures, then label them yourself.",
         sources: [
           { label: "OpenTelemetry GenAI semantic conventions", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/" },
+          { label: "Dave Ebbelaar: how to systematically set up LLM evals (55 min)", url: "https://www.youtube.com/watch?v=a3SMraZWNNs" },
         ],
       },
       {
@@ -3647,6 +3650,7 @@ const TRACKS = [
         sources: [
           { label: "disclose.io (safe-harbor and disclosure standards)", url: "https://disclose.io/" },
           { label: "RFC 9116: security.txt", url: "https://www.rfc-editor.org/rfc/rfc9116" },
+          { label: "USENIX Enigma 2018: are bug bounties a true safe harbor? (22 min)", url: "https://www.youtube.com/watch?v=riZIFOw0pJA" },
         ],
       },
       {
@@ -4070,6 +4074,7 @@ const TRACKS = [
         ai: "Ask an AI to list failure modes of your queue setup; then check each against your actual configuration (memory limits, eviction policy).",
         sources: [
           { label: "Slack: scaling Slack's job queue", url: "https://slack.engineering/scaling-slacks-job-queue/" },
+          { label: "Hello Interview: message queues in system design (27 min)", url: "https://www.youtube.com/watch?v=1ISRd0bS714" },
         ],
       },
       {
@@ -4095,6 +4100,7 @@ const TRACKS = [
         sources: [
           { label: "Segment: goodbye microservices", url: "https://segment.com/blog/goodbye-microservices" },
           { label: "InfoQ: Segment's move back to a monolith", url: "https://www.infoq.com/news/2018/07/segment-microservices" },
+          { label: "InfoQ: Alexandra Noonan, to microservices and back again (45 min)", url: "https://www.youtube.com/watch?v=hIFeaeZ9_AI" },
         ],
       },
       {
@@ -4298,6 +4304,7 @@ const TRACKS = [
         sources: [
           { label: "Stripe: online migrations at scale", url: "https://stripe.com/blog/online-migrations" },
           { label: "GitHub Scientist", url: "https://github.com/github/scientist" },
+          { label: "Arpit Bhayani: how Stripe migrates millions of records with zero downtime (13 min)", url: "https://www.youtube.com/watch?v=FtJPvgMsn-Q" },
         ],
       },
       {
@@ -4482,6 +4489,7 @@ const TRACKS = [
         ai: "When an agent writes ops scripts, require dry-run by default and an explicit flag for destructive actions.",
         sources: [
           { label: "AWS: summary of the S3 service disruption (us-east-1)", url: "https://aws.amazon.com/message/41926/" },
+          { label: "Explained Hub: the 2017 AWS S3 outage explained (7 min)", url: "https://www.youtube.com/watch?v=PSvlCcMyqVs" },
         ],
       },
       {
@@ -4506,6 +4514,7 @@ const TRACKS = [
         ai: "AI-generated regexes often have nested quantifiers like `(a+)+`. Lint for them (for example eslint-plugin-regexp).",
         sources: [
           { label: "Cloudflare: details of the July 2, 2019 outage", url: "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/" },
+          { label: "Kevin Fang: Cloudflare deploys really slow code (13 min)", url: "https://www.youtube.com/watch?v=DDe-S3uef2w" },
         ],
       },
       {
@@ -4530,6 +4539,7 @@ const TRACKS = [
         ai: "Ask an agent to add a 'dry run: print what would be deleted' mode to every bulk script it writes.",
         sources: [
           { label: "Atlassian: post-incident review, April 2022 outage", url: "https://www.atlassian.com/engineering/post-incident-review-april-2022-outage" },
+          { label: "Heavybit Getting There: the April 2022 Atlassian outage (35 min)", url: "https://www.youtube.com/watch?v=hbI_gGZPb_A" },
         ],
       },
       {
@@ -4654,6 +4664,7 @@ const TRACKS = [
         ai: "Ask an AI to fuzz your config parser with missing and blank fields. Generated tests are good at enumerating these cases.",
         sources: [
           { label: "Google Cloud: incident report (June 12, 2025)", url: "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW" },
+          { label: "Fireship: that time Google Cloud bricked the internet (4 min)", url: "https://www.youtube.com/watch?v=rUCOwCJDh8o" },
         ],
       },
       {
@@ -4703,6 +4714,7 @@ const TRACKS = [
         ai: "Ask an AI to list every external input to your service, including generated files and feature flags. Each needs validation.",
         sources: [
           { label: "Cloudflare: 18 November 2025 outage", url: "https://blog.cloudflare.com/18-november-2025-outage/" },
+          { label: "The PrimeTime: the line of code that took down the internet (7 min)", url: "https://www.youtube.com/watch?v=sJBaMJfxzYk" },
         ],
       },
     ],
@@ -5055,6 +5067,7 @@ const TRACKS = [
         ai: "Have an AI play a skeptical principal engineer reviewing your deep dive. Prepare answers for the hardest questions it asks.",
         sources: [
           { label: "StaffEng guides", url: "https://staffeng.com/" },
+          { label: "A Life Engineered: interview advice from an ex-Amazon principal engineer (19 min)", url: "https://www.youtube.com/watch?v=l7JHKa_Qocw" },
         ],
       },
     ],
