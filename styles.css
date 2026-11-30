@@ -145,7 +145,7 @@ kbd { font: inherit; font-size: 11px; color: var(--dim); margin-left: 4px; }
 .picker label.on { border-color: var(--accent-lav); }
 .picker label:focus-within { outline: 2px solid var(--accent-lav); outline-offset: 2px; }
 .vh { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.sources.path { margin-bottom: 6px; }
+.sources.path { margin: 14px 0 28px; gap: 10px; }
 .more { margin-top: 10px; font-size: 13px; }
 .more summary { cursor: pointer; color: var(--dim); width: fit-content; border-bottom: 2px solid var(--faint); list-style: none; }
 .more summary::-webkit-details-marker { display: none; }
