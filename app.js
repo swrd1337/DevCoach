@@ -101,7 +101,7 @@ function materials(l) {
   const own = new Set(l.sources.map((s) => s.url));
   const more = l.track.path[l.level].links.filter(([, , url]) => !own.has(url));
   return `<span class="label">read &amp; watch</span>
-    <ul class="sources">${l.sources.map((s) => extLink("source", s.label, s.url)).join("")}</ul>
+    <ul class="sources">${l.sources.map((s) => extLink(/youtube\.com/.test(s.url) ? "video" : /^https:\/\/github\.com\//.test(s.url) ? "repo" : "source", s.label, s.url)).join("")}</ul>
     ${more.length ? `<details class="more"><summary>${more.length} more ${l.level}-level materials for ${esc(l.track.name)}</summary>
       <ul class="sources">${more.map((x) => extLink(...x)).join("")}</ul></details>` : ""}`;
 }

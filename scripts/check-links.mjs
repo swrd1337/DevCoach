@@ -15,10 +15,13 @@ for (const t of TRACKS) {
 }
 
 const BLOCKED = new Set([401, 403, 429, 999]);
+// YouTube serves 200 for deleted videos, so ask oEmbed instead (404 = gone, 401 = embedding disabled but live).
+const target = (url) => /^https:\/\/www\.youtube\.com\/watch\?v=/.test(url)
+  ? `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}` : url;
 async function probe(url) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "User-Agent": "Mozilla/5.0 (DevCoach link check)" } });
+      const res = await fetch(target(url), { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "User-Agent": "Mozilla/5.0 (DevCoach link check)" } });
       await res.body?.cancel();
       if (res.ok) return { status: res.status, kind: "ok" };
       if (BLOCKED.has(res.status)) return { status: res.status, kind: "blocked" };

@@ -19,7 +19,7 @@ How learning content is structured, and the bar it must meet. `node --test` chec
 }
 ```
 
-Link kinds in use: `docs`, `course`, `book`, `practice`, `articles`, `paper`, `video`, `code`, `research`, `cert`, `analysis`, `radar`.
+Path links (the library) are only popular GitHub repos (`repo`: awesome-lists, reading lists, reference code) and popular YouTube videos (`video`), as the owner prefers them to docs and articles. Aim for 2–4 repos and 2 videos per level. Pick well-known repos (check stars and that they aren't archived with `gh api repos/<owner>/<name>`) and videos from established channels or conference talks; put the channel and length in the label, e.g. `"Computerphile: TLS handshake explained (17 min)"`. A bite's `sources` keep the primary sources (official docs, specs, RFCs, papers, a company's own write-up or postmortem) plus one fitting video last; tutorial sites, books and third-party blogs are left out, or linked as their GitHub repo when they have one.
 
 Each track needs at least one `noob` and one `guru` bite, and four projects in `projects.js` (one per level).
 
